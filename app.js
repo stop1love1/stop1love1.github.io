@@ -14,7 +14,7 @@ const show = l => {
   document.documentElement.lang = l;
   tr.forEach(e => e.textContent = e.dataset[l]);
   $("#lang").textContent = en ? "VI" : "EN";
-  $("#lang").setAttribute("aria-label", en ? "Chuyển sang tiếng Việt" : "Switch to English");
+  $("#lang").setAttribute("aria-label", en ? "VI: Chuyển sang tiếng Việt" : "EN: Switch to English");
   relabel();
 };
 show(lang);
@@ -225,7 +225,7 @@ const paintMeters = () => { if (scene !== "exam") meters(SC[scene].meters.map(m 
 const buttons = () => { const d = SC[scene]; $("#acts").replaceChildren(...(d ? d.acts.map(([vi, en, go], i) => { const b = document.createElement("button");
   b.type = "button"; b.className = i ? "btn" : "btn full"; b.textContent = lang === "en" ? en : vi; b.disabled = !!play;
   b.onclick = () => { if (play) return; play = {steps: go(d.s), i: 0, u: 0, hit: false}; tell(play.steps[0][2], play.steps[0][3]); $$("#acts button").forEach(x => x.disabled = true); }; return b; }) : [])); };
-relabel = () => { const d = SC[scene] || EXAM; $("#used").textContent = (lang === "en" ? "Used at: " : "Đã dùng tại: ") + say2(d.used) + (lang === "en" ? ". Figures are simulated." : ". Số liệu mô phỏng.");
+relabel = () => { const d = SC[scene] || EXAM; $("#used").textContent = (lang === "en" ? "Used in: " : "Đã dùng trong: ") + say2(d.used) + (lang === "en" ? ". Figures are simulated." : ". Số liệu mô phỏng.");
   dts.forEach((e, i) => e.textContent = say2(d.meters[i])); buttons(); paintMeters(); };
 const pick = id => { if (id !== "exam" && !SC[id]) return; if (id !== scene) { if (play) { const d = SC[scene]; d.s = d.st(); d.N = {}; play = null; } // bỏ dở thì bắt đầu lại từ đầu
     scene = id; tell(...(SC[id] || EXAM).hello); }

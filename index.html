@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Đỗ Cao Long – Full-stack developer, AI và EdTech</title>
-<meta name="claude:search" content="Trang portfolio dạng hành trình 3D của một lập trình viên full-stack: cuộn trang để camera bay qua dự án FoxEdu, phần AI agent, các bậc thang kinh nghiệm và bốn tầng kỹ năng, rồi đến liên hệ. Có tiếng Việt và tiếng Anh, tông hồng đỏ, xanh dương và tím than. Dùng như CV trực tuyến.">
+<meta name="claude:search" content="Trang portfolio 3D của một lập trình viên full-stack, có tám mô phỏng hệ thống tương tác (thi trực tuyến, chấm code, SSO, thời gian thực, CI/CD, cache, micro-frontend, AI agent), cùng dự án FoxEdu, kinh nghiệm, kỹ năng và liên hệ. Có tiếng Việt và tiếng Anh. Dùng như CV trực tuyến.">
 <meta name="description" content="Đỗ Cao Long, Full-stack Developer tại Hà Nội. Gần 5 năm kinh nghiệm với Next.js, NestJS, TypeScript và Go trong các hệ thống LMS, ERP giáo dục và thi trực tuyến.">
 <meta name="author" content="Đỗ Cao Long">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -21,7 +21,7 @@
 <meta property="og:image" content="https://stop1love1.github.io/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Đỗ Cao Long, full-stack developer, bên cạnh mô hình 3D bốn tầng của một hệ thống web">
+<meta property="og:image:alt" content="Đỗ Cao Long, full-stack developer, bên cạnh mô hình 3D của một hệ thống thi trực tuyến">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#d3205a">
 <link rel="icon" href="favicon.ico" sizes="48x48">
@@ -32,8 +32,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Geologica:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
+<link rel="preload" href="three.min.js" as="script">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"ProfilePage","url":"https://stop1love1.github.io/","inLanguage":["vi","en"],"mainEntity":{"@type":"Person","@id":"https://stop1love1.github.io/#me","name":"Đỗ Cao Long","alternateName":["Do Cao Long","stop1love1"],"url":"https://stop1love1.github.io/","image":"https://stop1love1.github.io/og.png","email":"mailto:dclong2504@gmail.com","jobTitle":"Full-stack developer","worksFor":{"@type":"Organization","name":"CMC Global"},"address":{"@type":"PostalAddress","addressLocality":"Hà Nội","addressCountry":"VN"},"knowsLanguage":["vi","en"],"knowsAbout":["Next.js","React","NestJS","Node.js","TypeScript","Go","MongoDB","PostgreSQL","Redis","Kafka","Docker","Kubernetes","AWS","Micro-frontend","Learning management system","EdTech","AI agents"],"sameAs":["https://github.com/stop1love1"]}}
+{"@context":"https://schema.org","@type":"ProfilePage","url":"https://stop1love1.github.io/","inLanguage":["vi","en"],"mainEntity":{"@type":"Person","@id":"https://stop1love1.github.io/#me","name":"Đỗ Cao Long","alternateName":["Do Cao Long","stop1love1"],"url":"https://stop1love1.github.io/","image":"https://stop1love1.github.io/og.png","email":"mailto:dclong2504@gmail.com","jobTitle":"Full-stack developer","worksFor":{"@type":"Organization","name":"CMC Global"},"address":{"@type":"PostalAddress","addressLocality":"Hà Nội","addressCountry":"VN"},"knowsLanguage":["vi","en"],"knowsAbout":["Next.js","React","NestJS","Node.js","TypeScript","Go","MongoDB","PostgreSQL","Redis","Kafka","Docker","Kubernetes","Keycloak","WebSocket","CI/CD","AWS","Micro-frontend","Learning management system","EdTech","AI agents"],"sameAs":["https://github.com/stop1love1"]}}
 </script>
 </head>
 <body>
@@ -48,7 +49,7 @@
     <a href="#skills" data-en="Skills">Kỹ năng</a>
     <a href="#contact" data-en="Contact">Liên hệ</a>
   </nav>
-  <button id="lang" type="button" aria-label="Switch to English">EN</button>
+  <button id="lang" type="button" aria-label="EN: Switch to English">EN</button>
 </header>
 
 <main id="main">
@@ -66,7 +67,7 @@
 <ul class="facts">
   <li><b data-en="Nearly 5 years">Gần 5 năm</b><span data-en="in software development">kinh nghiệm phát triển phần mềm</span></li>
   <li><b data-en="Over 3 years">Hơn 3 năm</b><span data-en="in the education sector">trong lĩnh vực giáo dục</span></li>
-  <li><b data-en="8 members">8 người</b><span data-en="in the team led as Team Leader">nhóm phụ trách với vai trò Team Leader</span></li>
+  <li><b data-en="Team of 8">8 người</b><span data-en="led as Team Leader">nhóm phụ trách với vai trò Team Leader</span></li>
   <li><b data-en="CMC Global">CMC Global</b><span data-en="Software Engineer, since 08/2026">Software Engineer, từ 08/2026</span></li>
 </ul>
 </section>
@@ -74,7 +75,7 @@
 <section class="stop" id="lab" data-stop="lab"><article>
   <h2 data-en="System simulator">Mô phỏng hệ thống</h2>
   <div id="tabs"><button type="button" data-sim="exam" aria-pressed="true" data-en="Online exams">Thi trực tuyến</button><button type="button" data-sim="code" aria-pressed="false" data-en="Code judge">Chấm code</button><button type="button" data-sim="sso" aria-pressed="false" data-en="Single sign-on">Đăng nhập SSO</button><button type="button" data-sim="live" aria-pressed="false" data-en="Real time">Thời gian thực</button><button type="button" data-sim="cicd" aria-pressed="false" data-en="CI/CD">CI/CD</button><button type="button" data-sim="cdn" aria-pressed="false" data-en="CDN and cache">CDN và cache</button><button type="button" data-sim="mfe" aria-pressed="false" data-en="Micro-frontend">Micro-frontend</button><button type="button" data-sim="ai" aria-pressed="false" data-en="AI agents">AI agent</button></div>
-  <p class="who" id="used">Đã dùng tại: ERP giáo dục, FoxEdu, CMC Global. Số liệu mô phỏng.</p>
+  <p class="who" id="used" data-en="Used in: Education ERP, FoxEdu, CMC Global. Figures are simulated.">Đã dùng trong: ERP giáo dục, FoxEdu, CMC Global. Số liệu mô phỏng.</p>
   <div id="exam-ui">
   <fieldset class="load"><legend data-en="Students">Số thí sinh</legend>
     <label><input type="radio" name="load" value="500" checked><span>500</span></label>
@@ -90,10 +91,10 @@
   <div class="go" id="acts"></div>
   <p id="say" aria-live="polite" data-en="The system is stable. Try adding students or stopping a pod.">Hệ thống đang chạy ổn định. Hãy thử tăng số thí sinh hoặc tắt một pod.</p>
   <dl class="meters">
-    <div><dt>Yêu cầu/giây</dt><dd>50</dd></div>
-    <div><dt>Độ trễ</dt><dd>40 ms</dd></div>
-    <div><dt>Pod đang chạy</dt><dd>2/2</dd></div>
-    <div><dt>Bài chờ chấm</dt><dd>0</dd></div>
+    <div><dt data-en="Requests/s">Yêu cầu/giây</dt><dd>50</dd></div>
+    <div><dt data-en="Latency">Độ trễ</dt><dd>40 ms</dd></div>
+    <div><dt data-en="Pods running">Pod đang chạy</dt><dd>2/2</dd></div>
+    <div><dt data-en="Awaiting grading">Bài chờ chấm</dt><dd>0</dd></div>
   </dl>
 </article></section>
 
@@ -173,7 +174,7 @@
 <section class="stop" id="erp" data-stop="erp"><article>
   <p class="when">01/2025 – 08/2026</p>
   <h3 data-en="Multi-tenant education ERP">ERP multi-tenant cho giáo dục</h3>
-  <p class="who" data-en="Full-stack Developer, Team Leader from 06/2025, team of 8">Full-stack Developer, Team Leader từ 06/2025, nhóm 8 thành viên</p>
+  <p class="who" data-en="Full-stack Developer, Team Leader from 06/2025, team of 8">Full-stack Developer, Team Leader từ 06/2025, nhóm 8 người</p>
   <p class="sum" data-en="Digital transformation for universities, colleges, vocational schools, training centres and K12.">Giải pháp chuyển đổi số cho đại học, cao đẳng, trung cấp, trung tâm và khối K12.</p>
   <ul class="pts">
     <li><b data-en="Team leadership">Quản lý nhóm</b><span data-en="Led the team, managed the development process and trained new members.">Dẫn dắt nhóm, quản lý quy trình phát triển và đào tạo thành viên mới.</span></li>
