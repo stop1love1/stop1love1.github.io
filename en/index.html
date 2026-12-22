@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Do Cao Long – Full-stack developer, AI and EdTech</title>
-<meta name="claude:search" content="Trang portfolio 3D của một lập trình viên full-stack, có tám mô phỏng hệ thống tương tác (thi trực tuyến, chấm code, SSO, thời gian thực, CI/CD, cache, micro-frontend, AI agent), cùng dự án FoxEdu, kinh nghiệm, kỹ năng và liên hệ. Có tiếng Việt và tiếng Anh. Dùng như CV trực tuyến.">
+<meta name="claude:search" content="Trang portfolio 3D có robot Bit dẫn đường: Bit đi, chỉ tay và thuyết minh từng mục trong một sảnh trưng bày tròn, gồm kinh nghiệm, dự án, kỹ năng, mô phỏng hệ thống và liên hệ của một lập trình viên full-stack. Có dạng danh sách, tiếng Việt và tiếng Anh. Dùng như CV trực tuyến.">
 <meta name="description" content="Do Cao Long, Full-stack Developer in Hanoi. Nearly 5 years of experience with Next.js, NestJS, TypeScript and Go across LMS, education ERP and online exam systems.">
 <meta name="author" content="Do Cao Long">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -39,33 +39,32 @@
 </head>
 <body>
 <div id="sky" aria-hidden="true"></div>
+<div id="bar" aria-hidden="true"><i id="load"></i></div>
+<div id="tip" hidden aria-hidden="true"></div>
 <a class="skip" href="#main" data-en="Skip to content" data-vi="Đến nội dung chính">Skip to content</a>
 <header class="top">
   <a class="me" href="#top"><img src="../icon.svg" alt="" width="30" height="30">Đỗ Cao Long</a>
   <nav aria-label="Menu">
+    <a href="#top" data-en="Overview" data-vi="Tổng quan">Overview</a>
     <a href="#experience" data-en="Experience" data-vi="Kinh nghiệm">Experience</a>
-    <a href="#foxedu">FoxEdu</a>
-    <a href="#ai">AI</a>
-    <a href="#skills" data-en="Skills" data-vi="Kỹ năng">Skills</a>
-    <a class="wide" href="#lab" data-en="Simulator" data-vi="Mô phỏng">Simulator</a>
+    <a href="#projects" data-en="Projects" data-vi="Dự án">Projects</a>
     <a href="#contact" data-en="Contact" data-vi="Liên hệ">Contact</a>
   </nav>
+  <button id="mode" type="button">Danh sách</button>
   <button id="music" type="button" title="Nhạc nền / Background music" aria-pressed="false" aria-label="Nhạc nền / Background music"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><i></i><i></i><i></i></button>
   <button id="lang" type="button" aria-label="VI: Chuyển sang tiếng Việt">VI</button>
 </header>
 
 <main id="main">
-<section class="stop hero" id="top" data-stop="hero">
+<section class="hero" id="top">
 <article>
   <h1>Đỗ Cao Long</h1>
   <p class="role" data-en="Full-stack Developer in Hanoi" data-vi="Full-stack Developer tại Hà Nội">Full-stack Developer in Hanoi</p>
   <p class="say" data-en="Builds LMS platforms, school ERP and real-time online exams with Next.js, NestJS, TypeScript and Go, from requirements analysis to production operations." data-vi="Xây dựng LMS, ERP nhà trường và hệ thống thi trực tuyến thời gian thực bằng Next.js, NestJS, TypeScript và Go, từ phân tích yêu cầu đến vận hành production.">Builds LMS platforms, school ERP and real-time online exams with Next.js, NestJS, TypeScript and Go, from requirements analysis to production operations.</p>
   <div class="go">
-    <a class="btn full" href="#lab" data-en="Run the live system" data-vi="Vận hành thử hệ thống">Run the live system</a>
-    <a class="btn" href="#contact" data-en="Contact" data-vi="Liên hệ">Contact</a>
+    <button class="btn" type="button" id="as-list" data-en="Read as a list" data-vi="Xem dạng danh sách">Read as a list</button>
   </div>
 </article>
-<img class="poster" src="../stack.webp" alt="" width="960" height="1200">
 <ul class="facts">
   <li><b data-en="Nearly 5 years" data-vi="Gần 5 năm">Nearly 5 years</b><span data-en="in software development" data-vi="kinh nghiệm phát triển phần mềm">in software development</span></li>
   <li><b data-en="Over 3 years" data-vi="Hơn 3 năm">Over 3 years</b><span data-en="in the education sector" data-vi="trong lĩnh vực giáo dục">in the education sector</span></li>
@@ -74,13 +73,12 @@
 </ul>
 </section>
 
-<div id="experience">
-<section class="stop" data-stop="career"><article>
+<section class="stop room" id="experience"><article>
   <h2 data-en="Work experience" data-vi="Kinh nghiệm làm việc">Work experience</h2>
   <p data-en="Four projects since 2022: from web interfaces, to LMS infrastructure, to leading a team of 8. Most recent first." data-vi="Bốn dự án từ năm 2022: từ giao diện web, đến hạ tầng LMS, rồi dẫn dắt nhóm 8 người. Dự án mới nhất ở trước.">Four projects since 2022: from web interfaces, to LMS infrastructure, to leading a team of 8. Most recent first.</p>
   <nav class="years" aria-label="2022–2026"><a href="#dcv"><b>2022</b>DCV</a><a href="#lms"><b>2023</b>LMS Edusoft</a><a href="#erp"><b>2025</b><span data-en="Education ERP" data-vi="ERP giáo dục">Education ERP</span></a><a href="#cmc"><b>2026</b>CMC Global</a></nav>
 </article></section>
-<section class="stop" id="cmc" data-stop="cmc"><article>
+<section class="stop room" id="cmc"><article>
   <p class="when" data-en="08/2026 – present" data-vi="08/2026 – hiện tại">08/2026 – present</p>
   <h3>CMC Global</h3>
   <p class="who" data-en="Software Engineer, team of 12" data-vi="Software Engineer, nhóm 12 thành viên">Software Engineer, team of 12</p>
@@ -92,7 +90,7 @@
   </ul>
   <ul class="chips"><li>React</li><li>Ant Design</li><li>NestJS</li><li>PostgreSQL</li><li>Redis</li><li>Kafka</li><li>Docker</li><li>AWS</li><li>Kubernetes</li></ul>
 </article></section>
-<section class="stop" id="erp" data-stop="erp"><article>
+<section class="stop room" id="erp"><article>
   <p class="when">01/2025 – 08/2026</p>
   <h3 data-en="Multi-tenant education ERP" data-vi="ERP multi-tenant cho giáo dục">Multi-tenant education ERP</h3>
   <p class="who" data-en="Full-stack Developer, Team Leader from 06/2025, team of 8" data-vi="Full-stack Developer, Team Leader từ 06/2025, nhóm 8 người">Full-stack Developer, Team Leader from 06/2025, team of 8</p>
@@ -105,7 +103,7 @@
   </ul>
   <ul class="chips"><li>NestJS</li><li>Next.js</li><li>Go</li><li>MongoDB</li><li>Redis</li><li>WebSocket</li><li>Keycloak</li><li>GCP</li><li>Docker</li><li>Nginx</li></ul>
 </article></section>
-<section class="stop" id="lms" data-stop="lms"><article>
+<section class="stop room" id="lms"><article>
   <p class="when">09/2023 – 12/2024</p>
   <h3 data-en="Edusoft LMS platform" data-vi="Nền tảng LMS Edusoft">Edusoft LMS platform</h3>
   <p class="who" data-en="Full-stack Developer, team of 4" data-vi="Full-stack Developer, nhóm 4 thành viên">Full-stack Developer, team of 4</p>
@@ -117,7 +115,7 @@
   </ul>
   <ul class="chips"><li>React</li><li>NestJS</li><li>Nixpacks</li><li>Docker</li><li>Nginx</li><li>Coolify</li><li>Ubuntu</li></ul>
 </article></section>
-<section class="stop" id="dcv" data-stop="dcv"><article>
+<section class="stop room" id="dcv"><article>
   <p class="when">02/2022 – 08/2023</p>
   <h3 data-en="Vietnam Data Communication JSC (DCV)" data-vi="Công ty CP Truyền dữ liệu Việt Nam (DCV)">Vietnam Data Communication JSC (DCV)</h3>
   <p class="who" data-en="Full-stack Developer, team of 10" data-vi="Full-stack Developer, nhóm 10 thành viên">Full-stack Developer, team of 10</p>
@@ -129,11 +127,14 @@
   </ul>
   <ul class="chips"><li>React</li><li>Vue.js</li><li>NestJS</li><li>JavaScript</li><li>SCSS</li></ul>
 </article></section>
-</div>
-
-<div id="foxedu">
-<section class="stop" data-stop="fox"><article>
-  <h2 class="huge">FoxEdu</h2>
+<section class="stop room" id="projects"><article>
+  <h2 data-en="Projects" data-vi="Dự án">Projects</h2>
+  <p data-en="Three personal projects: an LMS platform and two AI tools with public source code on GitHub." data-vi="Ba dự án cá nhân: một nền tảng LMS và hai công cụ AI có mã nguồn công khai trên GitHub.">Three personal projects: an LMS platform and two AI tools with public source code on GitHub.</p>
+  <nav class="years three" aria-label="FoxEdu, Claude Bridge, Plugo"><a href="#foxedu"><b>FoxEdu</b>LMS</a><a href="#claude-bridge"><b>Claude Bridge</b>AI agent</a><a href="#plugo"><b>Plugo</b>AI chat</a></nav>
+</article></section>
+<div class="room" id="foxedu">
+<section class="stop"><article>
+  <h2>FoxEdu</h2>
   <p class="when" data-en="Personal project, 07/2025 – present. Sole developer and operator." data-vi="Dự án cá nhân, 07/2025 – hiện tại. Phụ trách toàn bộ phát triển và vận hành.">Personal project, 07/2025 – present. Sole developer and operator.</p>
   <p data-en="A multi-tenant LMS and training management platform for schools, training centres and companies." data-vi="Nền tảng LMS multi-tenant và quản lý đào tạo dành cho trường học, trung tâm và doanh nghiệp.">A multi-tenant LMS and training management platform for schools, training centres and companies.</p>
   <ul class="pts">
@@ -143,8 +144,8 @@
   </ul>
   <div class="go"><a class="btn full" href="https://foxedu.io.vn" data-en="Visit foxedu.io.vn" data-vi="Truy cập foxedu.io.vn">Visit foxedu.io.vn</a></div>
 </article></section>
-<section class="stop" data-stop="foxin"><article>
-  <h2 data-en="FoxEdu architecture" data-vi="Kiến trúc FoxEdu">FoxEdu architecture</h2>
+<section class="stop"><article>
+  <h3 data-en="FoxEdu architecture" data-vi="Kiến trúc FoxEdu">FoxEdu architecture</h3>
   <ul class="pts">
     <li><b data-en="Frontend" data-vi="Frontend">Frontend</b><span data-en="Multi-zone monorepo of 5 Next.js applications (admin, learner, portal, authentication, system admin) sharing one UI library, hooks and API client." data-vi="Multi-zone monorepo gồm 5 ứng dụng Next.js: quản trị, học viên, cổng thông tin, xác thực và quản trị hệ thống, dùng chung thư viện UI, hooks và API client.">Multi-zone monorepo of 5 Next.js applications (admin, learner, portal, authentication, system admin) sharing one UI library, hooks and API client.</span></li>
     <li><b data-en="Backend" data-vi="Backend">Backend</b><span data-en="Multi-tenant NestJS with RBAC, audit log, in-house SSO, OAuth sign-in and WebSocket. Data stored in MongoDB and Redis." data-vi="NestJS multi-tenant với RBAC, audit log, SSO tự phát triển, đăng nhập OAuth và WebSocket. Dữ liệu lưu trên MongoDB và Redis.">Multi-tenant NestJS with RBAC, audit log, in-house SSO, OAuth sign-in and WebSocket. Data stored in MongoDB and Redis.</span></li>
@@ -154,15 +155,8 @@
 </article></section>
 </div>
 
-<div id="ai">
-<section class="stop" data-stop="ai"><article>
-  <h2 data-en="AI in software engineering" data-vi="Ứng dụng AI trong phát triển phần mềm">AI in software engineering</h2>
-  <ul class="pts">
-    <li><b data-en="In production work" data-vi="Trong công việc">In production work</b><span data-en="Used Claude, Cursor and Codex to refactor modules and apply SOLID principles across the ERP; uses Claude on the LMS project at CMC Global." data-vi="Sử dụng Claude, Cursor và Codex để tái cấu trúc module và áp dụng nguyên tắc SOLID trên hệ thống ERP; sử dụng Claude trong dự án LMS tại CMC Global.">Used Claude, Cursor and Codex to refactor modules and apply SOLID principles across the ERP; uses Claude on the LMS project at CMC Global.</span></li>
-    <li><b data-en="Public projects" data-vi="Dự án công khai">Public projects</b><span data-en="Built Claude Bridge to orchestrate AI agents and verify their output, and Plugo to integrate AI assistants into websites." data-vi="Phát triển Claude Bridge để điều phối và kiểm định kết quả của AI agent, và Plugo để tích hợp trợ lý AI vào website.">Built Claude Bridge to orchestrate AI agents and verify their output, and Plugo to integrate AI assistants into websites.</span></li>
-  </ul>
-</article></section>
-<section class="stop" id="claude-bridge" data-stop="bridge"><article>
+<div class="room" id="claude-bridge">
+<section class="stop"><article>
   <h3>Claude Bridge</h3>
   <p data-en="A platform for orchestrating AI coding agents across repositories. From one task description, it identifies the repositories involved and launches an agent in each." data-vi="Nền tảng điều phối AI agent lập trình trên nhiều repository. Từ một mô tả công việc, hệ thống xác định các repository liên quan và khởi chạy agent tương ứng.">A platform for orchestrating AI coding agents across repositories. From one task description, it identifies the repositories involved and launches an agent in each.</p>
   <ul class="pts">
@@ -173,7 +167,15 @@
   <ul class="chips"><li>Next.js 16</li><li>TypeScript</li><li>Tailwind</li><li>Claude Code</li></ul>
   <div class="go"><a class="btn full" href="https://github.com/stop1love1/claude-bridge" data-en="View source on GitHub" data-vi="Xem mã nguồn trên GitHub">View source on GitHub</a></div>
 </article></section>
-<section class="stop" id="plugo" data-stop="plugo"><article>
+<section class="stop" id="ai"><article>
+  <h3 data-en="AI in software engineering" data-vi="Ứng dụng AI trong phát triển phần mềm">AI in software engineering</h3>
+  <ul class="pts">
+    <li><b data-en="In production work" data-vi="Trong công việc">In production work</b><span data-en="Used Claude, Cursor and Codex to refactor modules and apply SOLID principles across the ERP; uses Claude on the LMS project at CMC Global." data-vi="Sử dụng Claude, Cursor và Codex để tái cấu trúc module và áp dụng nguyên tắc SOLID trên hệ thống ERP; sử dụng Claude trong dự án LMS tại CMC Global.">Used Claude, Cursor and Codex to refactor modules and apply SOLID principles across the ERP; uses Claude on the LMS project at CMC Global.</span></li>
+    <li><b data-en="Public projects" data-vi="Dự án công khai">Public projects</b><span data-en="Built Claude Bridge to orchestrate AI agents and verify their output, and Plugo to integrate AI assistants into websites." data-vi="Phát triển Claude Bridge để điều phối và kiểm định kết quả của AI agent, và Plugo để tích hợp trợ lý AI vào website.">Built Claude Bridge to orchestrate AI agents and verify their output, and Plugo to integrate AI assistants into websites.</span></li>
+  </ul>
+</article></section>
+</div>
+<section class="stop room" id="plugo"><article>
   <h3>Plugo</h3>
   <p data-en="A self-hosted AI assistant for websites, integrated with a single script tag." data-vi="Trợ lý AI tự triển khai cho website, tích hợp bằng một thẻ script.">A self-hosted AI assistant for websites, integrated with a single script tag.</p>
   <ul class="pts">
@@ -184,10 +186,10 @@
   <ul class="chips"><li>Python</li><li>Node.js</li><li>WebSocket</li></ul>
   <div class="go"><a class="btn full" href="https://github.com/stop1love1/plugo" data-en="View source on GitHub" data-vi="Xem mã nguồn trên GitHub">View source on GitHub</a></div>
 </article></section>
-</div>
 
-<div id="skills">
-<section class="stop" data-stop="skillA"><article>
+
+<div class="room" id="skills">
+<section class="stop"><article>
   <h2 data-en="Frontend and backend" data-vi="Kỹ năng Frontend và Backend">Frontend and backend</h2>
   <p data-en="TypeScript, JavaScript (ES6+), HTML5, CSS3, SCSS. Microservices and RESTful APIs following Clean Architecture and SOLID. Select a technology to see it simulated." data-vi="TypeScript, JavaScript (ES6+), HTML5, CSS3, SCSS. Microservice và RESTful API theo Clean Architecture và SOLID. Chọn một công nghệ để xem mô phỏng.">TypeScript, JavaScript (ES6+), HTML5, CSS3, SCSS. Microservices and RESTful APIs following Clean Architecture and SOLID. Select a technology to see it simulated.</p>
   <dl class="used">
@@ -201,7 +203,7 @@
     <div><dt><a href="#lab" data-sim="sso">Keycloak</a></dt><dd>ERP</dd></div>
   </dl>
 </article></section>
-<section class="stop" data-stop="skillB"><article>
+<section class="stop"><article>
   <h2 data-en="Databases and DevOps" data-vi="Cơ sở dữ liệu và DevOps">Databases and DevOps</h2>
   <p data-en="Query optimisation, caching, containerisation and automated deployment on VPS and cloud." data-vi="Tối ưu truy vấn, cache, container hóa và tự động triển khai trên VPS và cloud.">Query optimisation, caching, containerisation and automated deployment on VPS and cloud.</p>
   <dl class="used">
@@ -219,7 +221,7 @@
 </article></section>
 </div>
 
-<section class="stop" id="lab" data-stop="lab"><article>
+<section class="stop room" id="lab"><article>
   <h2 data-en="System simulator" data-vi="Mô phỏng hệ thống">System simulator</h2>
   <div id="tabs"><button type="button" data-sim="exam" aria-pressed="true" data-en="Online exams" data-vi="Thi trực tuyến">Online exams</button><button type="button" data-sim="code" aria-pressed="false" data-en="Code judge" data-vi="Chấm code">Code judge</button><button type="button" data-sim="sso" aria-pressed="false" data-en="Single sign-on" data-vi="Đăng nhập SSO">Single sign-on</button><button type="button" data-sim="live" aria-pressed="false" data-en="Real time" data-vi="Thời gian thực">Real time</button><button type="button" data-sim="cicd" aria-pressed="false" data-en="CI/CD" data-vi="CI/CD">CI/CD</button><button type="button" data-sim="cdn" aria-pressed="false" data-en="CDN and cache" data-vi="CDN và cache">CDN and cache</button><button type="button" data-sim="mfe" aria-pressed="false" data-en="Micro-frontend" data-vi="Micro-frontend">Micro-frontend</button><button type="button" data-sim="ai" aria-pressed="false" data-en="AI agents" data-vi="AI agent">AI agents</button></div>
   <p class="who" id="used" data-en="Used in: Education ERP, FoxEdu, CMC Global. Figures are simulated." data-vi="Đã dùng trong: ERP giáo dục, FoxEdu, CMC Global. Số liệu mô phỏng.">Used in: Education ERP, FoxEdu, CMC Global. Figures are simulated.</p>
@@ -245,7 +247,7 @@
   </dl>
 </article></section>
 
-<section class="stop end" id="contact" data-stop="contact"><article>
+<section class="stop room end" id="contact"><article>
   <h2 data-en="Contact" data-vi="Liên hệ">Contact</h2>
   <p data-en="Goal for the next 2–3 years: grow into a Tech Lead role, owning technical architecture, leading a team and building stable, scalable products." data-vi="Định hướng trong 2–3 năm tới: phát triển lên vị trí Tech Lead, phụ trách kiến trúc kỹ thuật, dẫn dắt đội ngũ và xây dựng sản phẩm ổn định, dễ mở rộng.">Goal for the next 2–3 years: grow into a Tech Lead role, owning technical architecture, leading a team and building stable, scalable products.</p>
   <a class="mail" href="mailto:dclong2504@gmail.com">dclong2504@gmail.com</a>
@@ -257,6 +259,11 @@
   <small>© 2026 Đỗ Cao Long</small>
 </article></section>
 </main>
+<aside id="guide" aria-label="Bit">
+  <p class="who"><b>Bit</b> <span data-en="Guide" data-vi="Hướng dẫn viên">Guide</span> <span id="step"></span></p>
+  <p id="line" aria-hidden="true"><b></b><i></i></p><p id="line-sr" aria-live="polite"></p>
+  <div id="picks"></div>
+</aside>
 <script src="../app.js"></script>
 </body>
 </html>
