@@ -13,7 +13,7 @@ html{scroll-behavior:smooth;scroll-padding-top:84px;background:#fff}
 body{margin:0;color:var(--ink);font:17px/1.65 "Be Vietnam Pro","BVP dự phòng",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Geologica,"Be Vietnam Pro",sans-serif;font-weight:700;line-height:1.2;letter-spacing:-.02em;margin:0;text-wrap:balance}
 h1{font-size:clamp(40px,5vw,60px);letter-spacing:-.035em;line-height:1.1}h2{font-size:clamp(28px,3vw,36px);margin-bottom:32px}h3{font-size:21px}
-p,ul,dl,dd{margin:0;padding:0}ul{list-style:none}a{color:inherit}img{display:block;max-width:100%;height:auto}
+p,ul,dl,dd{margin:0;padding:0}p{text-wrap:pretty}#top{scroll-margin-top:120px}ul{list-style:none}a{color:inherit}img{display:block;max-width:100%;height:auto}
 :focus-visible{outline:3px solid #2743d8;outline-offset:3px}
 .skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;z-index:9;background:var(--ink);color:#fff;padding:12px 18px;border-radius:8px}
 .in{width:min(1080px,100% - 40px);margin-inline:auto}
@@ -85,7 +85,7 @@ footer{background:var(--ink);color:#d5cdd8;padding:44px 0 20px;font-size:16px}fo
   .jobs::before,.jobs::after{left:7px}.job{grid-template-columns:minmax(0,1fr);padding-left:34px;gap:2px}.job::before{left:0;top:5px}.when{position:static}
 }
 @media screen and (max-width:640px){
-  html{scroll-padding-top:64px}.top{top:-50px}.top nav a{padding-block:11px}.strong>div{padding:22px}.facts{padding:12px 24px}.go .btn{flex:1 1 40%}.go #cv{flex-basis:100%}footer .in{grid-template-columns:minmax(0,1fr)}footer dl{display:grid;gap:10px}
+  html{scroll-padding-top:64px}.top{top:-50px}.top nav a{padding-block:11px}.strong>div{padding:22px}.facts{padding:12px 24px}.go .btn{flex:1 1 auto}.hero .go .btn{flex-basis:40%}.hero .go #cv{flex-basis:100%}footer .in{grid-template-columns:minmax(0,1fr)}footer dl{display:grid;gap:10px}
 }
 /* Chuyển động: chỉ dùng transform và opacity để trình duyệt chạy trên GPU. Nơi không hỗ trợ thì nội dung hiện sẵn */
 @media screen and (prefers-reduced-motion:no-preference){
