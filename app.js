@@ -3,16 +3,6 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const here = document.currentScript.src;
 
-// Bảng kỹ năng: 1 = có dùng trong dự án. Thứ tự cột: DCV, LMS, ERP, FoxEdu, CMC
-const cols = [["DCV","2022"],["LMS","2023"],["ERP","2025"],["Fox","2025"],["CMC","2026"]];
-const groups = [
-  ["Frontend","Frontend",[["React, Next.js","11111"],["Vue.js","10000"]]],
-  ["Backend","Backend",[["Node.js, NestJS","11111"],["Go","00110"],["WebSocket","00110"],["Kafka","00001"],["Keycloak","00100"]]],
-  ["Công cụ AI","AI tools",[["Claude","00101"],["Cursor","01100"],["Codex","00100"]]],
-  ["Dữ liệu","Data",[["MongoDB","00110"],["PostgreSQL","00001"],["Redis","00111"]]],
-  ["DevOps, Cloud","DevOps, cloud",[["Docker","01111"],["Nginx","01100"],["Coolify, Nixpacks","01100"],["CI/CD","01110"],["Kubernetes","00001"],["AWS","00011"],["GCP","00100"],["Cloudflare","00010"],["Playwright","00010"]]]];
-const grid = en => groups.map(([vi,e,list])=>`<div class="group"><table><thead><tr><th scope="col">${en?e:vi}</th>${cols.map(([a,b])=>`<th scope="col">${a}<br>${b}</th>`).join("")}</tr></thead><tbody>${list.map(([t,u])=>`<tr><th scope="row">${t}</th>${[...u].map(c=>`<td><i class="${c==="1"?"on":""}"></i><span class="sr">${c==="1"?(en?"yes":"có"):"–"}</span></td>`).join("")}</tr>`).join("")}</tbody></table></div>`).join("");
-
 // Song ngữ: mỗi thẻ mang cả hai bản. Trang /en/ được build.py tạo sẵn bằng tiếng Anh cho công cụ tìm kiếm
 const tr = $$("[data-en]");
 tr.forEach(e => e.dataset.vi ??= e.textContent);
@@ -22,7 +12,6 @@ const show = l => {
   const en = l === "en";
   document.documentElement.lang = l;
   tr.forEach(e => e.textContent = e.dataset[l]);
-  $("#grid").innerHTML = grid(en);
   $("#lang").textContent = en ? "VI" : "EN";
   $("#lang").setAttribute("aria-label", en ? "Chuyển sang tiếng Việt" : "Switch to English");
 };
@@ -45,25 +34,24 @@ links.forEach(a => spy.observe($(a.hash)));
    Mỗi thẻ có data-stop là một chặng. Cuộn trang làm camera bay từ chặng này sang chặng kế.
    t: điểm nhìn, r: bán kính vật thể cần thấy, az/el: góc camera (độ), side: vật thể nằm bên phải (1), trái (-1), giữa (0), c: màu nền */
 const S = {ROSE: ["#ef4f84","#9c0d40"], BLUE: ["#4a66ff","#121d78"], NIGHT: ["#5b4a64","#1a141d"], WINE: ["#c22a5e","#3d0a20"]};
-const C = [34, 0, 0], A = [92, 0, 0], F = [156, 0, 0], L = [196, 0, 0];
+const F = [34, 0, 0], A = [74, 0, 0], C = [150, 0, 0], K = 214, L = [248, 0, 0];
 const stops = {
-  hero:     {t:[0,3.5,0],  r:5.6, az:-36, el:27, side:1, c:S.ROSE, tier:-1},
-  apps:     {t:[0,6.6,1],  r:4.4, az:-24, el:20, side:1, c:S.ROSE, tier:0},
-  services: {t:[0,4.1,1],  r:4.3, az:24,  el:38, side:-1, c:S.NIGHT, tier:1},
-  data:     {t:[0,2.4,1],  r:4.3, az:-24, el:34, side:1, c:S.BLUE, tier:2},
-  infra:    {t:[0,.4,1],   r:4.3, az:24,  el:40, side:-1, c:S.WINE, tier:3},
+  hero:     {t:[0,3.5,0],  r:5.6, az:-36, el:27, side:1, c:S.ROSE},
+  fox:      {t:[F[0],1.7,0], r:4.5, az:14, el:17, side:-1, c:S.BLUE, wide:1.1},
+  foxin:    {t:[F[0],1.2,0], r:4.6, az:-32, el:34, side:1, c:S.NIGHT, wide:1.1},
+  ai:       {t:[A[0],0,0], r:4.9, az:0, el:24, side:-1, c:S.BLUE, wide:1.14},
+  bridge:   {t:[A[0]+22,.7,0], r:4.4, az:42, el:20, side:1, c:S.WINE, wide:1.35},
+  plugo:    {t:[A[0]+42,1.5,0], r:3.8, az:20, el:12, side:-1, c:S.NIGHT, wide:1.12},
   career:   {t:[C[0]+14.8,3.2,0], r:9, az:-34, el:20, side:1, c:S.ROSE, wide:1.62},
-  dcv:      {t:[C[0]+4.2,2,0],   r:4.4, az:-24, el:20, side:1, c:S.WINE, wide:1.16, step:0},
-  lms:      {t:[C[0]+12.2,3.2,0], r:4.4, az:24, el:22, side:-1, c:S.BLUE, wide:1.1, step:1},
+  cmc:      {t:[C[0]+27.6,6.2,0], r:4.2, az:26, el:20, side:-1, c:S.BLUE, step:3},
   erp:      {t:[C[0]+20.6,5.1,0], r:5, az:-24, el:18, side:1, c:S.ROSE, wide:1.12, step:2},
-  cmc:      {t:[C[0]+27.6,6.6,0], r:4, az:26, el:20, side:-1, c:S.NIGHT, step:3},
-  ai:       {t:[A[0],0,0], r:4.9, az:0, el:24, side:1, c:S.BLUE, wide:1.14},
-  bridge:   {t:[A[0]+22,.7,0], r:4.4, az:-42, el:20, side:-1, c:S.NIGHT, wide:1.35},
-  plugo:    {t:[A[0]+42,1.5,0], r:3.7, az:-24, el:12, side:1, c:S.BLUE},
-  fox:      {t:[F[0],1.7,0], r:4.5, az:-14, el:17, side:1, c:S.ROSE, wide:1.1},
-  foxin:    {t:[F[0],1.2,0], r:4.6, az:34, el:34, side:-1, c:S.NIGHT, wide:1.1},
-  skills:   {t:[F[0]+20,-2,0], r:9, az:20, el:50, side:0, c:S.WINE},
-  contact:  {t:[L[0],2.1,0], r:4.5, az:-32, el:16, side:1, c:S.ROSE}};
+  lms:      {t:[C[0]+12.2,3.2,0], r:4.4, az:24, el:22, side:-1, c:S.NIGHT, wide:1.1, step:1},
+  dcv:      {t:[C[0]+4.2,2,0],   r:4.4, az:-24, el:20, side:1, c:S.BLUE, wide:1.16, step:0},
+  apps:     {t:[K,6.6,1],  r:4.4, az:24, el:20, side:-1, c:S.ROSE, tier:0},
+  services: {t:[K,4.1,1],  r:4.3, az:-24, el:38, side:1, c:S.NIGHT, tier:1},
+  data:     {t:[K,2.4,1],  r:4.3, az:24, el:34, side:-1, c:S.BLUE, tier:2},
+  infra:    {t:[K,.4,1],   r:4.3, az:-24, el:40, side:1, c:S.WINE, tier:3},
+  contact:  {t:[L[0],2.1,0], r:4.5, az:32, el:16, side:-1, c:S.ROSE}};
 $$(".stop").forEach(e => e.classList.toggle("right", stops[e.dataset.stop].side < 0));
 
 const FACE = 'Geologica,"Be Vietnam Pro",sans-serif';
@@ -148,6 +136,10 @@ const world = () => {
   [[-2.85,1.85],[2.85,1.85],[2.85,-1.85]].forEach(([x,z],i) => {
     root.add(at(new T.Mesh(new T.CylinderGeometry(.018,.018,gap*3,8), rail), x, gap*1.5+.1, z));
     for (let k=0;k<2;k++) { const o = new T.Mesh(new T.SphereGeometry(.085,20,14), glow("#fff")); o.userData = {o: i*.31+k*.5, dir: i%2?1:-1}; beads.push(at(o,x,0,z)); root.add(o); } });
+
+  // Bản thứ hai của mô hình, dùng cho phần kỹ năng
+  const twin = root.clone(); twin.position.x = K; scene.add(twin);
+  const floors = [tiers, twin.children.filter(o => o.userData.i !== undefined)], dots = [...beads, ...twin.children.filter(o => o.userData.dir)];
 
   /* 2. Bậc thang sự nghiệp: mỗi bậc một nơi làm việc, chiều dài gần theo thời gian */
   const career = new T.Group(); career.position.set(...C); scene.add(career);
@@ -249,8 +241,8 @@ const world = () => {
   const measure = () => { names.length = ys.length = 0; $$("[data-stop]").forEach(e => { const r = e.getBoundingClientRect(), y = r.top + scrollY;
     names.push(e.dataset.stop); ys.push(phone1 && e.classList.contains("stop") && e.dataset.stop !== "hero" ? y + H0*.52 : y + r.height/2); }); ys[0] = Math.min(ys[0], H0/2); };
   const view = n => { const s = stops[n], asp = W0/H0, k = 1/Math.tan(FOV/2*rad);
-    const vf = phone1 ? (n === 'hero' ? .42 : .5) : .84, hf = phone1 ? .94 : (s.side ? .52 : 1), d = s.r*k*Math.max(1/vf, (s.wide || 1)/(asp*hf));
-    return {t: V(...s.t), d, az: s.az, el: s.el, side: phone1 ? 0 : s.side, rise: phone1 ? (n === 'hero' ? -.19 : .2) : 0, c: s.c.map(c => new T.Color(c)), tier: s.tier ?? -1, step: s.step ?? -1}; };
+    const vf = phone1 ? (n === 'hero' ? .345 : .5) : .84, hf = phone1 ? .94 : (s.side ? .52 : 1), d = s.r*k*Math.max(1/vf, (s.wide || 1)/(asp*hf));
+    return {t: V(...s.t), d, az: s.az, el: s.el, side: phone1 ? 0 : s.side, rise: phone1 ? (n === 'hero' ? -.215 : .2) : 0, c: s.c.map(c => new T.Color(c)), tier: s.tier ?? -1, step: s.step ?? -1}; };
   const mix = (a, b, k) => a + (b-a)*k, now = {}, c1 = new T.Color(), c2 = new T.Color();
   let A1, B1, key = "", p = V(), live = null, tierNow = -1, stepNow = -1;
   const aim = () => { const y = scrollY + H0/2; let i = 0; while (i < ys.length-2 && y > ys[i+1]) i++;
@@ -280,11 +272,12 @@ const world = () => {
       o.scale.setScalar(Math.max(.01, v)); o.position.set(mid[i][0]*(1-v), -.8*(1-v), 0); });
 
     // chuyển động riêng của từng vật
-    const near = x => Math.abs(now.x - x) < 34;
-    root.visible = near(0); if (root.visible) { const pk = tierNow;
-      tiers.forEach((o, i) => { const s = pk < 0 || i === pk ? 0 : i < pk ? 2.4 : -.35;
-        o.position.y = mix(o.position.y, o.userData.y + s + Math.sin(t*.9+i*.8)*.05, k*.6 + (snap?.4:0)); o.position.z = mix(o.position.z, i === pk ? 1.7 : 0, k*.6 + (snap?.4:0)); });
-      beads.forEach(o => { let q = (t*.13 + o.userData.o) % 1; if (o.userData.dir < 0) q = 1-q; o.position.y = .1 + q*gap*3; }); }
+    const near = x => Math.abs(now.x - x) < 26;
+    root.visible = near(0); twin.visible = near(K);
+    if (root.visible || twin.visible) {
+      floors.forEach((list, f) => list.forEach((o, i) => { const pk = f ? tierNow : -1, d = pk < 0 || i === pk ? 0 : i < pk ? 2.4 : -.35, e = snap ? 1 : k*.6;
+        o.position.y = mix(o.position.y, o.userData.y + d + Math.sin(t*.9+i*.8)*.05, e); o.position.z = mix(o.position.z, i === pk ? 1.7 : 0, e); }));
+      dots.forEach(o => { let q = (t*.13 + o.userData.o) % 1; if (o.userData.dir < 0) q = 1-q; o.position.y = .1 + q*gap*3; }); }
     pods.forEach(([o, q], i) => { const a = q + t*.3; o.position.set(Math.cos(a)*1.5, .75 + Math.sin(t*1.2+i)*.12, Math.sin(a)*1.5); o.rotation.y = -a; }); hub.rotation.y = t*.3; flag.rotation.y = Math.sin(t*2)*.12;
     core.rotation.set(t*.18, t*.3, 0); cage.rotation.set(-t*.12, -t*.2, 0);
     cubes.forEach(({o, a, h}, i) => { const q = a - t*.12; o.position.set(Math.cos(q)*4.6, h + Math.sin(t+i)*.1 - .25, Math.sin(q)*4.6); o.rotation.set(t*.2+i, q, 0); });
