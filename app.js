@@ -30,13 +30,72 @@ const links = $$(".top nav a");
 const spy = new IntersectionObserver(es => es.forEach(e => links.find(l => l.hash === "#" + e.target.id).classList.toggle("now", e.isIntersecting)), {rootMargin: "-50% 0px -49% 0px"});
 links.forEach(a => spy.observe($(a.hash)));
 
+/* ---------- Mô phỏng hệ thống thi trực tuyến ----------
+   Mô hình đơn giản hóa để minh họa, không phải số liệu thật. Mỗi thí sinh gửi 1 yêu cầu mỗi 10 giây, 20% là nộp bài.
+   Mỗi pod xử lý tối đa 160 yêu cầu/giây; bộ tự mở rộng giữ mỗi pod dưới 80% công suất, từ 2 đến 8 pod. */
+const POD = 160, MAXPOD = 8, GRADE = 400;
+const sim = {users: 500, rps: 50, queue: 0, wait: 0, ms: 40, hold: 0, goal: "", pods: Array.from({length: MAXPOD}, (_, i) => ({on: i < 2, up: i < 2 ? 1 : 0})),
+  db: [{down: 0}, {down: 0}, {down: 0}], main: 0, vote: 0, trace: null};
+const ready = () => sim.pods.filter(p => p.on && p.up >= 1).length;
+const tell = (vi, en) => { const e = $("#say"); e.dataset.vi = vi; e.dataset.en = en; e.textContent = e.dataset[lang]; };
+const pickPod = () => { const l = sim.pods.map((p, i) => p.on && p.up >= 1 ? i : -1).filter(i => i >= 0); return l.length ? l[Math.random()*l.length|0] : -1; };
+const STEPS = [
+  ["Thí sinh bấm nộp bài. Yêu cầu tới Nginx.", "A student submits. The request reaches Nginx."],
+  ["Nginx chọn một pod NestJS đang rảnh và chuyển yêu cầu tới đó.", "Nginx picks an available NestJS pod and forwards the request."],
+  ["NestJS kiểm tra bài nộp, đưa vào Kafka và báo ngay cho thí sinh là đã nhận bài.", "NestJS validates the submission, queues it in Kafka and confirms receipt to the student at once."],
+  ["Bài nằm trong hàng đợi Kafka, chờ tới lượt chấm.", "The submission waits in the Kafka queue for grading."],
+  ["Dịch vụ Go lấy bài ra khỏi hàng đợi và chấm điểm tự động.", "The Go service takes it from the queue and grades it."],
+  ["Kết quả được lưu vào MongoDB và sao chép sang các bản còn lại. Hoàn tất.", "The result is saved to MongoDB and copied to the other replicas. Done."]];
+const submit = () => { if (sim.trace) return; sim.trace = {i: 0, u: 0, pod: pickPod()}; tell(...STEPS[0]); };
+const setLoad = n => { const more = n > sim.users; if (n === sim.users) return; sim.users = n; sim.goal = more ? "up" : "down";
+  tell(...(more ? ["Lượng truy cập tăng, độ trễ tăng theo. Kubernetes bắt đầu thêm pod.", "Traffic rises and so does latency. Kubernetes starts adding pods."]
+    : ["Lượng truy cập giảm. Kubernetes thu bớt pod để tiết kiệm tài nguyên.", "Traffic drops. Kubernetes removes pods to save resources."])); };
+const killPod = i => { i ??= pickPod(); const p = sim.pods[i]; if (!p || !p.on || p.up < 1) return; p.on = false; p.up = 0; sim.hold = 1.6; sim.goal = "heal";
+  if (sim.trace) sim.trace.pod = pickPod();
+  tell("Một pod vừa ngừng. Nginx chuyển yêu cầu sang các pod còn lại, Kubernetes chuẩn bị tạo pod thay thế.", "A pod just stopped. Nginx routes requests to the remaining pods while Kubernetes prepares a replacement."); };
+const killDb = () => { if (sim.vote || sim.db.some(d => d.down)) return; sim.db[sim.main].down = 8; sim.vote = 3;
+  tell("Database chính vừa ngừng. Kafka giữ lại các bài đã nộp trong lúc các bản sao bầu database chính mới.", "The primary database just stopped. Kafka holds submissions while the replicas elect a new primary."); };
+let shown = 0;
+const step = dt => {
+  sim.rps += (sim.users/10 - sim.rps)*(1-Math.exp(-dt*2.2));
+  const want = Math.max(2, Math.min(MAXPOD, Math.ceil(sim.users/10/(POD*.8)))), on = sim.pods.filter(p => p.on).length;
+  if ((sim.hold -= dt) <= 0) {
+    if (on < want) { Object.assign(sim.pods.find(p => !p.on), {on: true, up: 0}); sim.hold = .55; }
+    else if (on > want) { sim.pods.findLast(p => p.on).on = false; sim.hold = .4; } }
+  sim.pods.forEach(p => { if (p.on) p.up = Math.min(1, p.up + dt/1.1); else p.up = 0; });
+  const n = ready(), cap = n*POD;
+  sim.queue = Math.max(0, sim.queue + (sim.rps-cap)*dt);
+  const load = cap ? Math.min(.95, sim.rps/cap) : .95, ms = 30/(1-load*.85) + (cap ? sim.queue/cap*1000 : 5000);
+  sim.ms += (Math.min(5000, ms) - sim.ms)*(1-Math.exp(-dt*5));
+  sim.wait = Math.max(0, sim.wait + (sim.rps*.2 - (sim.vote ? 0 : GRADE))*dt);
+  if (sim.goal && n === want && sim.queue < 1 && Math.abs(sim.rps-sim.users/10) < 5) {
+    tell(...{up: [`Đã chạy đủ ${n} pod, hàng chờ đã xử lý hết và độ trễ ổn định trở lại.`, `${n} pods are running, the backlog is cleared and latency is stable again.`],
+      down: [`Còn ${n} pod, đủ cho lượng truy cập hiện tại.`, `${n} pods remain, enough for current traffic.`],
+      heal: ["Pod thay thế đã chạy. Hệ thống tự phục hồi mà không cần can thiệp.", "The replacement pod is running. The system recovered on its own."]}[sim.goal]); sim.goal = ""; }
+  sim.db.forEach(d => d.down = Math.max(0, d.down-dt));
+  if (sim.vote && (sim.vote -= dt) <= 0) { sim.vote = 0; const held = Math.round(sim.wait); sim.main = (sim.main+1) % 3;
+    tell(`Đã có database chính mới. ${held.toLocaleString("vi")} bài chờ trong Kafka được xử lý tiếp, không mất bài nào.`, `A new primary is elected. The ${held.toLocaleString("en")} submissions held in Kafka resume, with none lost.`); }
+  const q = sim.trace;
+  if (q) { if (q.i === 1 && q.pod < 0) q.pod = pickPod();
+    const stuck = (q.i === 1 && q.pod < 0) || (q.i >= 3 && sim.vote > 0);
+    if (!stuck && (q.u += dt/1.9) >= 1) { q.i++; q.u = 0; if (q.i >= STEPS.length) sim.trace = null; else tell(...STEPS[q.i]); } }
+  if ((shown -= dt) <= 0) { shown = .2; const f = v => Math.round(v).toLocaleString(lang);
+    [["#m-rps", f(sim.rps)], ["#m-ms", sim.ms > 4500 ? "> 4.500 ms".replace(".", lang === "vi" ? "." : ",") : f(sim.ms) + " ms"], ["#m-pod", `${n}/${want}`], ["#m-wait", f(sim.wait)]]
+      .forEach(([k, v]) => { const e = $(k); if (e.textContent !== v) e.textContent = v; });
+    $("#send").disabled = !!sim.trace; $("#kill-pod").disabled = !n; $("#kill-db").disabled = sim.vote > 0 || sim.db.some(d => d.down); } };
+$("#send").onclick = submit; $("#kill-pod").onclick = () => killPod(); $("#kill-db").onclick = killDb;
+$$("[name=load]").forEach(e => { e.checked = +e.value === sim.users; e.onchange = () => setLoad(+e.value); });
+let ticking = 0; // không có 3D hoặc người dùng tắt chuyển động: vẫn chạy số liệu
+const tick = after => { ticking ||= setInterval(() => { step(.2); after?.(); }, 200); };
+
 /* ---------- Thế giới 3D (Three.js, đặt sẵn trong repo) ----------
    Mỗi thẻ có data-stop là một chặng. Cuộn trang làm camera bay từ chặng này sang chặng kế.
    t: điểm nhìn, r: bán kính vật thể cần thấy, az/el: góc camera (độ), side: vật thể nằm bên phải (1), trái (-1), giữa (0), c: màu nền */
 const S = {ROSE: ["#ef4f84","#9c0d40"], BLUE: ["#4a66ff","#121d78"], NIGHT: ["#5b4a64","#1a141d"], WINE: ["#c22a5e","#3d0a20"]};
 const F = [34, 0, 0], A = [74, 0, 0], C = [150, 0, 0], K = 214, L = [248, 0, 0];
 const stops = {
-  hero:     {t:[0,3.5,0],  r:5.6, az:-36, el:27, side:1, c:S.ROSE},
+  hero:     {t:[0,.5,.1],  r:4.3, az:-30, el:36, side:1, c:S.ROSE, wide:1.74},
+  lab:      {t:[0,.5,.1],  r:4.3, az:20, el:44, side:-1, c:S.NIGHT, wide:1.72, rise:.28},
   fox:      {t:[F[0],1.7,0], r:4.5, az:14, el:17, side:-1, c:S.BLUE, wide:1.1},
   foxin:    {t:[F[0],1.2,0], r:4.6, az:-32, el:34, side:1, c:S.NIGHT, wide:1.1},
   ai:       {t:[A[0],0,0], r:4.9, az:0, el:24, side:-1, c:S.BLUE, wide:1.14},
@@ -47,10 +106,8 @@ const stops = {
   erp:      {t:[C[0]+20.6,5.1,0], r:5, az:-24, el:18, side:1, c:S.ROSE, wide:1.12, step:2},
   lms:      {t:[C[0]+12.2,3.2,0], r:4.4, az:24, el:22, side:-1, c:S.NIGHT, wide:1.1, step:1},
   dcv:      {t:[C[0]+4.2,2,0],   r:4.4, az:-24, el:20, side:1, c:S.BLUE, wide:1.16, step:0},
-  apps:     {t:[K,6.6,1],  r:4.4, az:24, el:20, side:-1, c:S.ROSE, tier:0},
-  services: {t:[K,4.1,1],  r:4.3, az:-24, el:38, side:1, c:S.NIGHT, tier:1},
-  data:     {t:[K,2.4,1],  r:4.3, az:24, el:34, side:-1, c:S.BLUE, tier:2},
-  infra:    {t:[K,.4,1],   r:4.3, az:-24, el:40, side:1, c:S.WINE, tier:3},
+  skillA:   {t:[K,6.6,0],  r:5, az:24, el:24, side:-1, c:S.BLUE, tier:1.5},
+  skillB:   {t:[K,1.5,0],  r:4.9, az:-24, el:34, side:1, c:S.WINE, tier:1.5},
   contact:  {t:[L[0],2.1,0], r:4.5, az:32, el:16, side:-1, c:S.ROSE}};
 $$(".stop").forEach(e => e.classList.toggle("right", stops[e.dataset.stop].side < 0));
 
@@ -107,7 +164,7 @@ const world = () => {
   dust.frustumCulled = false; scene.add(dust);
 
   /* 1. Bốn tầng của một hệ thống */
-  const root = new T.Group(); scene.add(root);
+  const root = new T.Group(); root.position.x = K; scene.add(root);
   const W = 6.4, D = 4.4, H = .26, gap = 2.05, tiers = [];
   const tier = (i, m) => { const g = new T.Group(); g.add(slab(W, D, H, .42, m)); g.userData = {i, y: (3-i)*gap}; g.position.y = g.userData.y; root.add(g); tiers.push(g); return g; };
   const white = mat("#ffffff"), rose = mat("#c4114b"), pen = mat("#1a33c4"), dark = mat("#2a2430"), dark2 = mat("#463c4e", .45);
@@ -152,9 +209,59 @@ const world = () => {
     root.add(at(new T.Mesh(new T.CylinderGeometry(.018,.018,gap*3,8), rail), x, gap*1.5+.1, z));
     for (let k=0;k<2;k++) { const o = new T.Mesh(new T.SphereGeometry(.085,20,14), glow("#fff")); o.userData = {o: i*.31+k*.5, dir: i%2?1:-1}; beads.push(at(o,x,0,z)); root.add(o); } });
 
-  // Bản thứ hai của mô hình, dùng cho phần kỹ năng
-  const twin = root.clone(); twin.position.x = K; scene.add(twin);
-  const floors = [tiers, twin.children.filter(o => o.userData.i !== undefined)], dots = [...beads, ...twin.children.filter(o => o.userData.dir)];
+  /* Hệ thống thi trực tuyến đang chạy. Hàng sau đi sang phải: thí sinh, Nginx, NestJS. Hàng trước quay về trái: Kafka, Go, MongoDB */
+  const sys = new T.Group(); scene.add(sys);
+  const base = slab(12.4, 7, .4, .6, dark); sys.add(at(base, 0, -.4, 0));
+  const tag = (t, w, x, z) => sys.add(at(word(t, w, w*.3, "#fff"), x, .02, z));
+  const lap = screen(1.7, 1.15, (c, w, h) => { rr(c,0,0,w,h,22,"#fff"); rr(c,0,0,w,42,[22,22,0,0],"#d3205a"); for (let i=0;i<3;i++) { rr(c,28,66+i*66,34,34,17,i===1?"#2743d8":"#e3dbe6"); rr(c,80,76+i*66,w*(.62-i*.1),14,7,"#cbbfd0"); } });
+  lap.rotation.set(-.2,.25,0); sys.add(at(lap, -5, .62, -2));
+  const cell = screen(.68, 1.2, (c, w, h) => { rr(c,0,0,w,h,26,"#2743d8"); rr(c,16,40,w-32,h*.42,14,"#fff"); rr(c,16,h-70,w-32,40,20,"#d3205a"); });
+  cell.rotation.set(-.2,.25,0); sys.add(at(cell, -4.25, .62, -.75));
+  const lb = new T.Group(); lb.add(slab(1.7, 1.5, .62, .2, pen)); lb.add(at(word("Nginx", 1.45, .6, "#fff"), 0, .628, 0)); sys.add(at(lb, -1.75, 0, -1.7));
+  const PX = [.45,1.75,3.05,4.35], podAt = i => [PX[i%4], i < 4 ? -2.35 : -1.1];
+  sys.add(at(slab(5.5, 2.75, .1, .35, dark2), 2.4, 0, -1.72)); tag("NestJS", 1.9, 1.05, .12);
+  const podBox = sim.pods.map((_, i) => { const m = white.clone(), o = slab(.95, .9, .7, .16, m); o.userData = {pod: i, m, v: 0}; const [x, z] = podAt(i); sys.add(at(o, x, .1, z)); return o; });
+  const belt = slab(3.7, 1, .18, .2, dark2); sys.add(at(belt, 1.35, 0, 1.6)); tag("Kafka", 1.5, 1.35, 2.7);
+  const can = (x, z, m, k = .52) => { const g = new T.Group(); for (let i=0;i<3;i++) g.add(at(mesh(new T.CylinderGeometry(k,k,.28,40), m), 0, .15+i*.32, 0)); sys.add(at(g, x, 0, z)); return g; };
+  can(4.75, 1.5, rose); tag("Redis", 1.5, 4.75, 2.7);
+  const go = new T.Group(); go.add(slab(1.3, 1.3, .6, .2, white)); go.add(at(word("Go", 1, .62, "#d3205a"), 0, .608, 0)); sys.add(at(go, -1.75, 0, 1.6));
+  const DX = [-3.45,-4.5,-5.5], dbs = DX.map(x => can(x, 1.6, white, .42)); tag("MongoDB", 2.1, -4.5, 2.7);
+  const crown = new T.Mesh(new T.TorusGeometry(.62, .05, 10, 60), glow("#ff4f86")); crown.rotation.x = Math.PI/2; sys.add(at(crown, DX[0], .06, 1.6));
+  const cubeG = slab(.2, .2, .18, .04, white).geometry;
+  const pool = n => { const o = new T.InstancedMesh(cubeG, new T.MeshBasicMaterial({color: "#fff"}), n); for (let i=0;i<n;i++) o.setColorAt(i, new T.Color("#fff")); o.frustumCulled = false; sys.add(o); return o; };
+  const flow = pool(220), stock = pool(36), inkA = new T.Color("#ff4f86"), inkB = new T.Color("#8ea0ff"), tmp = new T.Object3D(), runs = [];
+  for (let i=0;i<36;i++) stock.setColorAt(i, inkA);
+  const hero1 = slab(.46, .46, .42, .1, new T.MeshBasicMaterial({color: "#ffd23f"})); hero1.visible = false; sys.add(hero1);
+  const CL = [-4.3,.5,-1.7], NG = [-1.75,.78,-1.7], KI = [3.0,.34,1.6], KO = [-.35,.34,1.6], GO = [-1.75,.78,1.6], RD = [4.75,1.1,1.5], PD = i => { const [x, z] = podAt(i); return [x, 1, z]; }, DB = () => [DX[sim.main], 1.1, 1.6];
+  const hop = (a, b, u, o, lift = .35) => { u = u*u*(3-2*u); o.position.set(mix(a[0],b[0],u), mix(a[1],b[1],u) + Math.sin(u*Math.PI)*lift, mix(a[2],b[2],u)); };
+  const dist = (a, b) => Math.hypot(a[0]-b[0], a[2]-b[2]);
+  let owed = 0;
+  const live3d = (dt, t, show) => {
+    podBox.forEach((o, i) => { const q = sim.pods[i], m = o.userData, to = q.on ? .35 + .65*q.up : 0; m.v = mix(m.v, to, 1-Math.exp(-dt*(q.on ? 7 : 11))); if (calm) m.v = to; o.visible = m.v > .02; o.scale.setScalar(Math.max(.01, m.v)); o.rotation.z = q.on ? 0 : (1-m.v)*1.1;
+      const heat = q.up < 1 ? 0 : clamp((sim.rps/(Math.max(1, ready())*POD)-.55)/.45 + sim.queue/400); m.m.color.lerp(c1.set(q.on && q.up < 1 ? "#6f86ff" : "#ffffff").lerp(inkA, heat*.85), calm ? 1 : 1-Math.exp(-dt*6)); });
+    dbs.forEach((g, i) => { const v = mix(g.scale.y, sim.db[i].down ? .12 : 1, calm ? 1 : 1-Math.exp(-dt*6)); g.scale.y = v; });
+    crown.visible = !sim.vote; crown.position.x = calm ? DX[sim.main] : mix(crown.position.x, DX[sim.main], 1-Math.exp(-dt*7));
+    const n = Math.min(36, Math.ceil(sim.wait/18)); stock.count = n;
+    for (let i=0;i<n;i++) { tmp.position.set(-.2 + (i%12)*.27, .2 + Math.floor(i/24)*.2, 1.42 + (Math.floor(i/12)%2)*.36); tmp.rotation.set(0,0,0); tmp.scale.setScalar(1); tmp.updateMatrix(); stock.setMatrixAt(i, tmp.matrix); } stock.instanceMatrix.needsUpdate = true;
+    const q = sim.trace; hero1.visible = !!q;
+    if (q) { const P = PD(Math.max(0, q.pod)), way = [CL, NG, P, KI, KO, GO, DB()]; hop(way[q.i], way[q.i+1], clamp(q.u/.62), hero1, q.i === 3 ? 0 : .6); hero1.rotation.y = t*1.5; hero1.scale.setScalar(1 + Math.sin(t*6)*.08); }
+    if (calm) { flow.count = 0; return; }
+    owed += show ? dt*(4 + sim.rps*.036) : 0;
+    for (; owed > 1; owed--) if (runs.length < 220) { const pod = pickPod(); runs.push({pod, write: Math.random() < .35, i: 0, u: 0, j: (Math.random()-.5)*.5}); }
+    let c = 0;
+    for (let k = runs.length-1; k >= 0; k--) { const o = runs[k]; if (o.i < 2 && (o.pod < 0 || !sim.pods[o.pod].on)) o.pod = pickPod();
+      if (o.pod < 0) { runs.splice(k, 1); continue; }
+      const P = PD(o.pod), way = o.write ? [CL, NG, P, KI, KO, GO, DB()] : [CL, NG, P, RD]; const a = way[o.i], b = way[o.i+1];
+      o.u += dt*4.6/Math.max(.6, dist(a, b));
+      if (o.u >= 1) { o.i++; o.u = 0; if (o.i >= way.length-1 || (o.write && o.i === 3 && (sim.vote || sim.wait > 20))) { runs.splice(k, 1); continue; } }
+      hop(way[o.i], way[o.i+1], o.u, tmp, o.i === 3 ? 0 : .3); tmp.position.z += o.j*(1-Math.abs(o.u*2-1))+o.j*.3; tmp.rotation.set(0, t+o.j*9, 0); tmp.scale.setScalar(.85); tmp.updateMatrix(); flow.setMatrixAt(c, tmp.matrix); flow.setColorAt(c, o.write ? inkA : inkB); c++; }
+    flow.count = c; flow.instanceMatrix.needsUpdate = true; flow.instanceColor.needsUpdate = true; };
+  // Bấm thẳng vào một pod trong mô hình để tắt nó
+  const ray = new T.Raycaster(), spot = new T.Vector2();
+  const podUnder = e => { if (!e.target.closest?.("[data-stop=hero],[data-stop=lab]") || e.target.closest("article,.facts")) return -1;
+    spot.set(e.clientX/W0*2-1, 1-e.clientY/H0*2); ray.setFromCamera(spot, cam); return ray.intersectObjects(podBox.filter(o => o.visible))[0]?.object.userData.pod ?? -1; };
+  addEventListener("click", e => { const i = podUnder(e); if (i >= 0) killPod(i); });
+  addEventListener("pointermove", e => { if (e.pointerType === "mouse") document.body.style.cursor = podUnder(e) >= 0 ? "pointer" : ""; }, {passive: true});
 
   /* 2. Bậc thang sự nghiệp: mỗi bậc một nơi làm việc, chiều dài gần theo thời gian */
   const career = new T.Group(); career.position.set(...C); scene.add(career);
@@ -261,7 +368,7 @@ const world = () => {
     names.push(e.dataset.stop); ys.push(phone1 && e.classList.contains("stop") && e.dataset.stop !== "hero" ? y + H0*.52 : y + r.height/2); }); ys[0] = Math.min(ys[0], H0/2); };
   const view = n => { const s = stops[n], asp = W0/H0, k = 1/Math.tan(FOV/2*rad);
     const vf = phone1 ? (n === 'hero' ? .345 : .5) : .84, hf = phone1 ? .94 : (s.side ? .52 : 1), d = s.r*k*Math.max(1/vf, (s.wide || 1)/(asp*hf));
-    return {t: V(...s.t), d, az: s.az, el: s.el, side: phone1 ? 0 : s.side, rise: phone1 ? (n === 'hero' ? -.215 : .2) : 0, c: s.c.map(c => new T.Color(c)), tier: s.tier ?? -1, step: s.step ?? -1}; };
+    return {t: V(...s.t), d, az: s.az, el: s.el, side: phone1 ? 0 : s.side, rise: phone1 ? (n === 'hero' ? -.24 : s.rise ?? .2) : 0, c: s.c.map(c => new T.Color(c)), tier: s.tier ?? -1, step: s.step ?? -1}; };
   const mix = (a, b, k) => a + (b-a)*k, now = {}, vel = {}, c1 = new T.Color(), c2 = new T.Color(), clamp = v => Math.max(0, Math.min(1, v));
   // Lò xo tắt dần tới hạn: vị trí lẫn vận tốc đều liên tục nên camera không giật khi bắt đầu, dừng hay đổi hướng
   const spring = (n, to, T0, dt) => { const w = 2/T0, x = w*dt, e = 1/(1 + x + .48*x*x + .235*x*x*x), c = now[n]-to, m = ((vel[n] || 0) + w*c)*dt;
@@ -300,14 +407,14 @@ const world = () => {
 
     // chuyển động riêng của từng vật
     const near = x => Math.abs(now.x - x) < 26;
-    root.visible = near(0); twin.visible = near(K);
-    stage("hero", near(0), dt, 1.9); stage("twin", near(K), dt, 1.5); stage("fox", Math.abs(now.x-F[0]) < 11, dt, 1.7); stage("ai", Math.abs(now.x-A[0]) < 10, dt, 1.5);
+    sys.visible = near(0); root.visible = near(K); stage("hero", near(0), dt, 1.5); stage("twin", near(K), dt, 1.5);
+    if (!calm) step(dt); if (sys.visible) { live3d(dt, t, true); sys.scale.setScalar(enter("hero")); sys.rotation.y = (1-enter("hero"))*-.7; } stage("fox", Math.abs(now.x-F[0]) < 11, dt, 1.7); stage("ai", Math.abs(now.x-A[0]) < 10, dt, 1.5);
     stage("br", Math.abs(now.x-A[0]-22) < 9, dt, 1.5); stage("pl", Math.abs(now.x-A[0]-42) < 9, dt, 1.4); stage("last", Math.abs(now.x-L[0]) < 11, dt, 1.6);
     dust.position.y = Math.sin(t*.25)*.4;
-    if (root.visible || twin.visible) {
-      floors.forEach((list, f) => list.forEach((o, i) => { const pk = f ? tierNow : -1, d = pk < 0 || i === pk ? 0 : i < pk ? 2.4 : -.35, e = snap ? 1 : k*.6, q = enter(f ? "twin" : "hero", 3-i, 4), m = o.userData;
-        m.c = mix(m.c ?? m.y, m.y + d, e); o.position.y = m.c + Math.sin(t*.9+i*.8)*.05 + (1-q)*4.5; o.scale.setScalar(q); o.rotation.y = (1-q)*.9; o.position.z = mix(o.position.z, i === pk ? 1.7 : 0, e); }));
-      dots.forEach(o => { let q = (t*.13 + o.userData.o) % 1; if (o.userData.dir < 0) q = 1-q; o.position.y = .1 + q*gap*3; }); }
+    if (root.visible) {
+      tiers.forEach((o, i) => { const d = tierNow < 0 || i > tierNow ? 0 : 2.6, e = snap ? 1 : k*.6, q = enter("twin", 3-i, 4), m = o.userData;
+        m.c = mix(m.c ?? m.y, m.y + d, e); o.position.y = m.c + Math.sin(t*.9+i*.8)*.05 + (1-q)*4.5; o.scale.setScalar(q); o.rotation.y = (1-q)*.9; });
+      beads.forEach(o => { let q = (t*.13 + o.userData.o) % 1; if (o.userData.dir < 0) q = 1-q; o.position.y = .1 + q*gap*3; }); }
     pods.forEach(([o, q], i) => { const a = q + t*.3, R = 1.5*enter("rung3", i, 7); o.position.set(Math.cos(a)*R, .75 + Math.sin(t*1.2+i)*.12, Math.sin(a)*R); o.rotation.y = -a; }); hub.rotation.y = t*.3; flag.rotation.y = Math.sin(t*2)*.12;
     const ea = enter("ai"); core.scale.setScalar(ea); cage.scale.setScalar(enter("ai", 1, 3)); core.rotation.set(t*.18, t*.3, 0); cage.rotation.set(-t*.12, -t*.2, 0);
     cubes.forEach(({o, a, h}, i) => { const e = enter("ai", i, 10), q = a - t*.12 - (1-e)*1.6; o.scale.setScalar(e); o.position.set(Math.cos(q)*4.6*e, h + Math.sin(t+i)*.1 - .25, Math.sin(q)*4.6*e); o.rotation.set(t*.2+i, q, 0); });
@@ -330,7 +437,7 @@ const world = () => {
   cam.position.set(0, 5, 30); cam.lookAt(0, 0, 0); gl.setSize(64, 64, false); gl.render(scene, cam); cull.forEach(([o, f, v]) => { o.frustumCulled = f; o.visible = v; });
   sky.append(gl.domElement); size(); document.body.classList.add("live");
   const ro = new ResizeObserver(size); ro.observe(sky); ro.observe(document.body);
-  if (calm) { addEventListener("scroll", () => frame(0, true), {passive: true}); return; }
+  if (calm) { addEventListener("scroll", () => frame(0, true), {passive: true}); tick(() => scrollY < H0*2.5 && frame(0, true)); return; }
   // Giữ chuyển động mượt trên mọi máy: đo mỗi 40 khung, dưới khoảng 45 khung/giây thì hạ độ nét từng nấc, cuối cùng mới tắt bóng đổ
   let sum = 0, cnt = 0, prev = 0;
   const loop = ms => { const d = ms-prev; prev = ms;
@@ -344,7 +451,8 @@ const lib = document.createElement("script");
 lib.src = new URL("three.min.js", here).href;
 lib.onload = async () => {
   try { await document.fonts.load("700 40px Geologica"); } catch {}
-  try { world(); } catch (err) { console.warn("3D:", err); $("#sky canvas")?.remove(); document.body.classList.remove("live"); }
+  try { world(); } catch (err) { console.warn("3D:", err); $("#sky canvas")?.remove(); document.body.classList.remove("live"); tick(); }
 };
+lib.onerror = () => tick();
 document.head.append(lib);
 }
