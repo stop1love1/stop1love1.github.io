@@ -23,7 +23,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Đỗ Cao Long, full-stack developer, bên cạnh mô hình 3D của một hệ thống thi trực tuyến">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#d3205a">
+<meta name="theme-color" content="#fff4f7">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -43,12 +43,14 @@
 <header class="top">
   <a class="me" href="#top"><img src="icon.svg" alt="" width="30" height="30">Đỗ Cao Long</a>
   <nav aria-label="Menu">
+    <a href="#experience" data-en="Experience">Kinh nghiệm</a>
     <a href="#foxedu">FoxEdu</a>
     <a href="#ai">AI</a>
-    <a href="#experience" data-en="Experience">Kinh nghiệm</a>
     <a href="#skills" data-en="Skills">Kỹ năng</a>
+    <a class="wide" href="#lab" data-en="Simulator">Mô phỏng</a>
     <a href="#contact" data-en="Contact">Liên hệ</a>
   </nav>
+  <button id="music" type="button" title="Nhạc nền / Background music" aria-pressed="false" aria-label="Nhạc nền / Background music"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><i></i><i></i><i></i></button>
   <button id="lang" type="button" aria-label="EN: Switch to English">EN</button>
 </header>
 
@@ -57,7 +59,7 @@
 <article>
   <h1>Đỗ Cao Long</h1>
   <p class="role" data-en="Full-stack Developer in Hanoi">Full-stack Developer tại Hà Nội</p>
-  <p class="say" data-en="Nearly 5 years of software development with Next.js, NestJS, TypeScript and Go. Experience covers LMS platforms, ERP for schools and real-time online exams, from requirements analysis to deployment and production operations.">Gần 5 năm kinh nghiệm phát triển phần mềm với Next.js, NestJS, TypeScript và Go. Đã tham gia xây dựng nền tảng LMS, ERP cho nhà trường và hệ thống thi trực tuyến thời gian thực, từ phân tích yêu cầu đến triển khai và vận hành production.</p>
+  <p class="say" data-en="Builds LMS platforms, school ERP and real-time online exams with Next.js, NestJS, TypeScript and Go, from requirements analysis to production operations.">Xây dựng LMS, ERP nhà trường và hệ thống thi trực tuyến thời gian thực bằng Next.js, NestJS, TypeScript và Go, từ phân tích yêu cầu đến vận hành production.</p>
   <div class="go">
     <a class="btn full" href="#lab" data-en="Run the live system">Vận hành thử hệ thống</a>
     <a class="btn" href="#contact" data-en="Contact">Liên hệ</a>
@@ -72,31 +74,62 @@
 </ul>
 </section>
 
-<section class="stop" id="lab" data-stop="lab"><article>
-  <h2 data-en="System simulator">Mô phỏng hệ thống</h2>
-  <div id="tabs"><button type="button" data-sim="exam" aria-pressed="true" data-en="Online exams">Thi trực tuyến</button><button type="button" data-sim="code" aria-pressed="false" data-en="Code judge">Chấm code</button><button type="button" data-sim="sso" aria-pressed="false" data-en="Single sign-on">Đăng nhập SSO</button><button type="button" data-sim="live" aria-pressed="false" data-en="Real time">Thời gian thực</button><button type="button" data-sim="cicd" aria-pressed="false" data-en="CI/CD">CI/CD</button><button type="button" data-sim="cdn" aria-pressed="false" data-en="CDN and cache">CDN và cache</button><button type="button" data-sim="mfe" aria-pressed="false" data-en="Micro-frontend">Micro-frontend</button><button type="button" data-sim="ai" aria-pressed="false" data-en="AI agents">AI agent</button></div>
-  <p class="who" id="used" data-en="Used in: Education ERP, FoxEdu, CMC Global. Figures are simulated.">Đã dùng trong: ERP giáo dục, FoxEdu, CMC Global. Số liệu mô phỏng.</p>
-  <div id="exam-ui">
-  <fieldset class="load"><legend data-en="Students">Số thí sinh</legend>
-    <label><input type="radio" name="load" value="500" checked><span>500</span></label>
-    <label><input type="radio" name="load" value="3000"><span data-en="3,000">3.000</span></label>
-    <label><input type="radio" name="load" value="10000"><span data-en="10,000">10.000</span></label>
-  </fieldset>
-  <div class="go">
-    <button class="btn full" type="button" id="send" data-en="Submit an exam">Nộp một bài thi</button>
-    <button class="btn" type="button" id="kill-pod" data-en="Stop a pod">Tắt một pod</button>
-    <button class="btn" type="button" id="kill-db" data-en="Stop primary DB">Tắt database chính</button>
-  </div>
-  </div>
-  <div class="go" id="acts"></div>
-  <p id="say" aria-live="polite" data-en="The system is stable. Try adding students or stopping a pod.">Hệ thống đang chạy ổn định. Hãy thử tăng số thí sinh hoặc tắt một pod.</p>
-  <dl class="meters">
-    <div><dt data-en="Requests/s">Yêu cầu/giây</dt><dd>50</dd></div>
-    <div><dt data-en="Latency">Độ trễ</dt><dd>40 ms</dd></div>
-    <div><dt data-en="Pods running">Pod đang chạy</dt><dd>2/2</dd></div>
-    <div><dt data-en="Awaiting grading">Bài chờ chấm</dt><dd>0</dd></div>
-  </dl>
+<div id="experience">
+<section class="stop" data-stop="career"><article>
+  <h2 data-en="Work experience">Kinh nghiệm làm việc</h2>
+  <p data-en="Four projects since 2022: from web interfaces, to LMS infrastructure, to leading a team of 8. Most recent first.">Bốn dự án từ năm 2022: từ giao diện web, đến hạ tầng LMS, rồi dẫn dắt nhóm 8 người. Dự án mới nhất ở trước.</p>
+  <nav class="years" aria-label="2022–2026"><a href="#dcv"><b>2022</b>DCV</a><a href="#lms"><b>2023</b>LMS Edusoft</a><a href="#erp"><b>2025</b><span data-en="Education ERP">ERP giáo dục</span></a><a href="#cmc"><b>2026</b>CMC Global</a></nav>
 </article></section>
+<section class="stop" id="cmc" data-stop="cmc"><article>
+  <p class="when" data-en="08/2026 – present">08/2026 – hiện tại</p>
+  <h3>CMC Global</h3>
+  <p class="who" data-en="Software Engineer, team of 12">Software Engineer, nhóm 12 thành viên</p>
+  <p class="sum" data-en="A learning management system (LMS) for an enterprise client.">Hệ thống quản lý học tập và đào tạo trực tuyến (LMS) cho khách hàng doanh nghiệp.</p>
+  <ul class="pts">
+    <li><b data-en="Data performance">Hiệu năng dữ liệu</b><span data-en="Optimise queries for key features; build reports and statistics that support a large user base.">Tối ưu truy vấn cho các tính năng quan trọng; xây dựng báo cáo, thống kê đáp ứng lượng người dùng lớn.</span></li>
+    <li><b data-en="Scalability">Khả năng chịu tải</b><span data-en="Process heavy tasks asynchronously through Kafka, cache with Redis to offload PostgreSQL, deliver static content over CDN.">Xử lý bất đồng bộ tác vụ nặng qua Kafka, cache bằng Redis để giảm tải PostgreSQL, phân phối nội dung tĩnh qua CDN.</span></li>
+    <li><b data-en="Operations">Vận hành</b><span data-en="Deploy services on AWS with Kubernetes; monitor pods, analyse logs and resolve production incidents with k9s.">Triển khai dịch vụ trên AWS với Kubernetes; giám sát pod, phân tích log và xử lý sự cố production bằng k9s.</span></li>
+  </ul>
+  <ul class="chips"><li>React</li><li>Ant Design</li><li>NestJS</li><li>PostgreSQL</li><li>Redis</li><li>Kafka</li><li>Docker</li><li>AWS</li><li>Kubernetes</li></ul>
+</article></section>
+<section class="stop" id="erp" data-stop="erp"><article>
+  <p class="when">01/2025 – 08/2026</p>
+  <h3 data-en="Multi-tenant education ERP">ERP multi-tenant cho giáo dục</h3>
+  <p class="who" data-en="Full-stack Developer, Team Leader from 06/2025, team of 8">Full-stack Developer, Team Leader từ 06/2025, nhóm 8 người</p>
+  <p class="sum" data-en="Digital transformation for universities, colleges, vocational schools, training centres and K12.">Giải pháp chuyển đổi số cho đại học, cao đẳng, trung cấp, trung tâm và khối K12.</p>
+  <ul class="pts">
+    <li><b data-en="Team leadership">Quản lý nhóm</b><span data-en="Led the team, managed the development process and trained new members.">Dẫn dắt nhóm, quản lý quy trình phát triển và đào tạo thành viên mới.</span></li>
+    <li><b data-en="Backend">Backend</b><span data-en="Built NestJS microservices for documents, notifications and code compilation; online exam API in Go; integrated GCP and Keycloak.">Xây dựng microservice NestJS cho tài liệu, thông báo và biên dịch mã nguồn; API thi trực tuyến bằng Go; tích hợp GCP và Keycloak.</span></li>
+    <li><b data-en="Frontend">Frontend</b><span data-en="Developed a Next.js micro-frontend architecture with components shared across applications.">Phát triển kiến trúc micro-frontend bằng Next.js với component dùng chung cho nhiều ứng dụng.</span></li>
+    <li><b data-en="Performance and operations">Hiệu năng và vận hành</b><span data-en="Supported high availability with Redis, MongoDB Replica Sets and Nginx; managed CI/CD and deployment with Docker and Coolify.">Bảo đảm tính sẵn sàng cao với Redis, MongoDB Replica Sets và Nginx; quản lý CI/CD, triển khai bằng Docker và Coolify.</span></li>
+  </ul>
+  <ul class="chips"><li>NestJS</li><li>Next.js</li><li>Go</li><li>MongoDB</li><li>Redis</li><li>WebSocket</li><li>Keycloak</li><li>GCP</li><li>Docker</li><li>Nginx</li></ul>
+</article></section>
+<section class="stop" id="lms" data-stop="lms"><article>
+  <p class="when">09/2023 – 12/2024</p>
+  <h3 data-en="Edusoft LMS platform">Nền tảng LMS Edusoft</h3>
+  <p class="who" data-en="Full-stack Developer, team of 4">Full-stack Developer, nhóm 4 thành viên</p>
+  <p class="sum" data-en="Production infrastructure and a distributed file management service for the Edusoft education ecosystem.">Hạ tầng production và dịch vụ quản lý tệp phân tán cho hệ sinh thái giáo dục Edusoft.</p>
+  <ul class="pts">
+    <li><b data-en="Containerisation">Container hóa</b><span data-en="Packaged NestJS services with Nixpacks and Docker into lightweight, reproducible images.">Đóng gói dịch vụ NestJS bằng Nixpacks và Docker thành image gọn nhẹ, có khả năng tái lập.</span></li>
+    <li><b data-en="Automated deployment">Tự động triển khai</b><span data-en="Set up deployment to Ubuntu VPS with Coolify and Git webhooks; configured Nginx as reverse proxy and load balancer.">Thiết lập quy trình triển khai trên VPS Ubuntu với Coolify và Git webhook; cấu hình Nginx làm reverse proxy và cân bằng tải.</span></li>
+    <li><b data-en="Monitoring">Giám sát</b><span data-en="Set up centralised logging, telemetry and automated alerts for incident diagnosis.">Xây dựng hệ thống log tập trung, telemetry và cảnh báo tự động phục vụ chẩn đoán sự cố.</span></li>
+  </ul>
+  <ul class="chips"><li>React</li><li>NestJS</li><li>Nixpacks</li><li>Docker</li><li>Nginx</li><li>Coolify</li><li>Ubuntu</li></ul>
+</article></section>
+<section class="stop" id="dcv" data-stop="dcv"><article>
+  <p class="when">02/2022 – 08/2023</p>
+  <h3 data-en="Vietnam Data Communication JSC (DCV)">Công ty CP Truyền dữ liệu Việt Nam (DCV)</h3>
+  <p class="who" data-en="Full-stack Developer, team of 10">Full-stack Developer, nhóm 10 thành viên</p>
+  <p class="sum" data-en="Marketing website for data and telecom services, plus internal administration modules.">Website giới thiệu dịch vụ dữ liệu, viễn thông và các module quản trị nội bộ.</p>
+  <ul class="pts">
+    <li><b data-en="Website">Website</b><span data-en="Developed responsive landing pages and marketing interfaces with React, Vue.js and SCSS.">Phát triển landing page và giao diện tiếp thị responsive bằng React, Vue.js và SCSS.</span></li>
+    <li><b data-en="Internal tools">Quản trị nội bộ</b><span data-en="Worked with BAs and the tech lead to deliver interfaces and operational data views.">Phối hợp với BA và tech lead triển khai giao diện và màn hình dữ liệu vận hành.</span></li>
+    <li><b data-en="Quality">Chất lượng</b><span data-en="Improved page load speed and cross-browser compatibility; took part in code reviews and staging tests.">Tối ưu tốc độ tải trang, bảo đảm tương thích đa trình duyệt; tham gia code review và kiểm thử trên staging.</span></li>
+  </ul>
+  <ul class="chips"><li>React</li><li>Vue.js</li><li>NestJS</li><li>JavaScript</li><li>SCSS</li></ul>
+</article></section>
+</div>
 
 <div id="foxedu">
 <section class="stop" data-stop="fox"><article>
@@ -153,63 +186,6 @@
 </article></section>
 </div>
 
-<div id="experience">
-<section class="stop" data-stop="career"><article>
-  <h2 data-en="Work experience">Kinh nghiệm làm việc</h2>
-  <p data-en="Progressed from web interface development to running LMS infrastructure, leading a team of 8 on an education ERP, and now working on an LMS project at CMC Global.">Phát triển từ lập trình giao diện web đến vận hành hạ tầng LMS, dẫn dắt nhóm 8 thành viên xây dựng ERP giáo dục và hiện tham gia dự án LMS tại CMC Global.</p>
-  <nav class="years" aria-label="2022–2026"><a href="#dcv"><b>2022</b>DCV</a><a href="#lms"><b>2023</b>LMS Edusoft</a><a href="#erp"><b>2025</b><span data-en="Education ERP">ERP giáo dục</span></a><a href="#cmc"><b>2026</b>CMC Global</a></nav>
-</article></section>
-<section class="stop" id="cmc" data-stop="cmc"><article>
-  <p class="when" data-en="08/2026 – present">08/2026 – hiện tại</p>
-  <h3>CMC Global</h3>
-  <p class="who" data-en="Software Engineer, team of 12">Software Engineer, nhóm 12 thành viên</p>
-  <p class="sum" data-en="A learning management system (LMS) for an enterprise client.">Hệ thống quản lý học tập và đào tạo trực tuyến (LMS) cho khách hàng doanh nghiệp.</p>
-  <ul class="pts">
-    <li><b data-en="Data performance">Hiệu năng dữ liệu</b><span data-en="Optimise queries for key features; build reports and statistics that support a large user base.">Tối ưu truy vấn cho các tính năng quan trọng; xây dựng báo cáo, thống kê đáp ứng lượng người dùng lớn.</span></li>
-    <li><b data-en="Scalability">Khả năng chịu tải</b><span data-en="Process heavy tasks asynchronously through Kafka, cache with Redis to offload PostgreSQL, deliver static content over CDN.">Xử lý bất đồng bộ tác vụ nặng qua Kafka, cache bằng Redis để giảm tải PostgreSQL, phân phối nội dung tĩnh qua CDN.</span></li>
-    <li><b data-en="Operations">Vận hành</b><span data-en="Deploy services on AWS with Kubernetes; monitor pods, analyse logs and resolve production incidents with k9s.">Triển khai dịch vụ trên AWS với Kubernetes; giám sát pod, phân tích log và xử lý sự cố production bằng k9s.</span></li>
-  </ul>
-  <ul class="chips"><li>React</li><li>Ant Design</li><li>NestJS</li><li>PostgreSQL</li><li>Redis</li><li>Kafka</li><li>Docker</li><li>AWS</li><li>Kubernetes</li></ul>
-</article></section>
-<section class="stop" id="erp" data-stop="erp"><article>
-  <p class="when">01/2025 – 08/2026</p>
-  <h3 data-en="Multi-tenant education ERP">ERP multi-tenant cho giáo dục</h3>
-  <p class="who" data-en="Full-stack Developer, Team Leader from 06/2025, team of 8">Full-stack Developer, Team Leader từ 06/2025, nhóm 8 người</p>
-  <p class="sum" data-en="Digital transformation for universities, colleges, vocational schools, training centres and K12.">Giải pháp chuyển đổi số cho đại học, cao đẳng, trung cấp, trung tâm và khối K12.</p>
-  <ul class="pts">
-    <li><b data-en="Team leadership">Quản lý nhóm</b><span data-en="Led the team, managed the development process and trained new members.">Dẫn dắt nhóm, quản lý quy trình phát triển và đào tạo thành viên mới.</span></li>
-    <li><b data-en="Backend">Backend</b><span data-en="Built NestJS microservices for documents, notifications and code compilation; online exam API in Go; integrated GCP and Keycloak.">Xây dựng microservice NestJS cho tài liệu, thông báo và biên dịch mã nguồn; API thi trực tuyến bằng Go; tích hợp GCP và Keycloak.</span></li>
-    <li><b data-en="Frontend">Frontend</b><span data-en="Developed a Next.js micro-frontend architecture with components shared across applications.">Phát triển kiến trúc micro-frontend bằng Next.js với component dùng chung cho nhiều ứng dụng.</span></li>
-    <li><b data-en="Performance and operations">Hiệu năng và vận hành</b><span data-en="Supported high availability with Redis, MongoDB Replica Sets and Nginx; managed CI/CD and deployment with Docker and Coolify.">Bảo đảm tính sẵn sàng cao với Redis, MongoDB Replica Sets và Nginx; quản lý CI/CD, triển khai bằng Docker và Coolify.</span></li>
-  </ul>
-  <ul class="chips"><li>NestJS</li><li>Next.js</li><li>Go</li><li>MongoDB</li><li>Redis</li><li>WebSocket</li><li>Keycloak</li><li>GCP</li><li>Docker</li><li>Nginx</li></ul>
-</article></section>
-<section class="stop" id="lms" data-stop="lms"><article>
-  <p class="when">09/2023 – 12/2024</p>
-  <h3 data-en="Edusoft LMS platform">Nền tảng LMS Edusoft</h3>
-  <p class="who" data-en="Full-stack Developer, team of 4">Full-stack Developer, nhóm 4 thành viên</p>
-  <p class="sum" data-en="Production infrastructure and a distributed file management service for the Edusoft education ecosystem.">Hạ tầng production và dịch vụ quản lý tệp phân tán cho hệ sinh thái giáo dục Edusoft.</p>
-  <ul class="pts">
-    <li><b data-en="Containerisation">Container hóa</b><span data-en="Packaged NestJS services with Nixpacks and Docker into lightweight, reproducible images.">Đóng gói dịch vụ NestJS bằng Nixpacks và Docker thành image gọn nhẹ, có khả năng tái lập.</span></li>
-    <li><b data-en="Automated deployment">Tự động triển khai</b><span data-en="Set up deployment to Ubuntu VPS with Coolify and Git webhooks; configured Nginx as reverse proxy and load balancer.">Thiết lập quy trình triển khai trên VPS Ubuntu với Coolify và Git webhook; cấu hình Nginx làm reverse proxy và cân bằng tải.</span></li>
-    <li><b data-en="Monitoring">Giám sát</b><span data-en="Set up centralised logging, telemetry and automated alerts for incident diagnosis.">Xây dựng hệ thống log tập trung, telemetry và cảnh báo tự động phục vụ chẩn đoán sự cố.</span></li>
-  </ul>
-  <ul class="chips"><li>React</li><li>NestJS</li><li>Nixpacks</li><li>Docker</li><li>Nginx</li><li>Coolify</li><li>Ubuntu</li></ul>
-</article></section>
-<section class="stop" id="dcv" data-stop="dcv"><article>
-  <p class="when">02/2022 – 08/2023</p>
-  <h3 data-en="Vietnam Data Communication JSC (DCV)">Công ty CP Truyền dữ liệu Việt Nam (DCV)</h3>
-  <p class="who" data-en="Full-stack Developer, team of 10">Full-stack Developer, nhóm 10 thành viên</p>
-  <p class="sum" data-en="Marketing website for data and telecom services, plus internal administration modules.">Website giới thiệu dịch vụ dữ liệu, viễn thông và các module quản trị nội bộ.</p>
-  <ul class="pts">
-    <li><b data-en="Website">Website</b><span data-en="Developed responsive landing pages and marketing interfaces with React, Vue.js and SCSS.">Phát triển landing page và giao diện tiếp thị responsive bằng React, Vue.js và SCSS.</span></li>
-    <li><b data-en="Internal tools">Quản trị nội bộ</b><span data-en="Worked with BAs and the tech lead to deliver interfaces and operational data views.">Phối hợp với BA và tech lead triển khai giao diện và màn hình dữ liệu vận hành.</span></li>
-    <li><b data-en="Quality">Chất lượng</b><span data-en="Improved page load speed and cross-browser compatibility; took part in code reviews and staging tests.">Tối ưu tốc độ tải trang, bảo đảm tương thích đa trình duyệt; tham gia code review và kiểm thử trên staging.</span></li>
-  </ul>
-  <ul class="chips"><li>React</li><li>Vue.js</li><li>NestJS</li><li>JavaScript</li><li>SCSS</li></ul>
-</article></section>
-</div>
-
 <div id="skills">
 <section class="stop" data-stop="skillA"><article>
   <h2 data-en="Frontend and backend">Kỹ năng Frontend và Backend</h2>
@@ -242,6 +218,32 @@
   </dl>
 </article></section>
 </div>
+
+<section class="stop" id="lab" data-stop="lab"><article>
+  <h2 data-en="System simulator">Mô phỏng hệ thống</h2>
+  <div id="tabs"><button type="button" data-sim="exam" aria-pressed="true" data-en="Online exams">Thi trực tuyến</button><button type="button" data-sim="code" aria-pressed="false" data-en="Code judge">Chấm code</button><button type="button" data-sim="sso" aria-pressed="false" data-en="Single sign-on">Đăng nhập SSO</button><button type="button" data-sim="live" aria-pressed="false" data-en="Real time">Thời gian thực</button><button type="button" data-sim="cicd" aria-pressed="false" data-en="CI/CD">CI/CD</button><button type="button" data-sim="cdn" aria-pressed="false" data-en="CDN and cache">CDN và cache</button><button type="button" data-sim="mfe" aria-pressed="false" data-en="Micro-frontend">Micro-frontend</button><button type="button" data-sim="ai" aria-pressed="false" data-en="AI agents">AI agent</button></div>
+  <p class="who" id="used" data-en="Used in: Education ERP, FoxEdu, CMC Global. Figures are simulated.">Đã dùng trong: ERP giáo dục, FoxEdu, CMC Global. Số liệu mô phỏng.</p>
+  <div id="exam-ui">
+  <fieldset class="load"><legend data-en="Students">Số thí sinh</legend>
+    <label><input type="radio" name="load" value="500" checked><span>500</span></label>
+    <label><input type="radio" name="load" value="3000"><span data-en="3,000">3.000</span></label>
+    <label><input type="radio" name="load" value="10000"><span data-en="10,000">10.000</span></label>
+  </fieldset>
+  <div class="go">
+    <button class="btn full" type="button" id="send" data-en="Submit an exam">Nộp một bài thi</button>
+    <button class="btn" type="button" id="kill-pod" data-en="Stop a pod">Tắt một pod</button>
+    <button class="btn" type="button" id="kill-db" data-en="Stop primary DB">Tắt database chính</button>
+  </div>
+  </div>
+  <div class="go" id="acts"></div>
+  <p id="say" aria-live="polite" data-en="The system is stable. Try adding students or stopping a pod.">Hệ thống đang chạy ổn định. Hãy thử tăng số thí sinh hoặc tắt một pod.</p>
+  <dl class="meters">
+    <div><dt data-en="Requests/s">Yêu cầu/giây</dt><dd>50</dd></div>
+    <div><dt data-en="Latency">Độ trễ</dt><dd>40 ms</dd></div>
+    <div><dt data-en="Pods running">Pod đang chạy</dt><dd>2/2</dd></div>
+    <div><dt data-en="Awaiting grading">Bài chờ chấm</dt><dd>0</dd></div>
+  </dl>
+</article></section>
 
 <section class="stop end" id="contact" data-stop="contact"><article>
   <h2 data-en="Contact">Liên hệ</h2>
