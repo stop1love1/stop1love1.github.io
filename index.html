@@ -3,308 +3,203 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Đỗ Cao Long – Full-stack developer</title>
-<meta name="claude:search" content="Trang portfolio của một lập trình viên full-stack chuyên sản phẩm giáo dục: kinh nghiệm theo dòng thời gian, dự án FoxEdu với sơ đồ kiến trúc, và bảng kỹ năng theo từng dự án. Có nút đổi tiếng Việt / tiếng Anh. Đầu trang là mô hình 3D bốn tầng của hệ thống, xoay và bấm được, trên nền hồng đỏ. Dùng như CV trực tuyến.">
-<meta name="description" content="Full-stack developer (Next.js, NestJS, TypeScript, Go) với gần 5 năm kinh nghiệm, hơn 3 năm làm sản phẩm giáo dục: LMS, ERP trường học, thi trực tuyến.">
+<title>Đỗ Cao Long – Full-stack developer, AI và EdTech</title>
+<meta name="claude:search" content="Trang portfolio dạng hành trình 3D của một lập trình viên full-stack: cuộn trang để camera bay qua bốn tầng của một hệ thống, các bậc thang kinh nghiệm, lõi AI và dự án FoxEdu, cuối cùng là bảng kỹ năng và liên hệ. Có tiếng Việt và tiếng Anh, tông hồng đỏ, xanh dương và tím than. Dùng như CV trực tuyến.">
+<meta name="description" content="Đỗ Cao Long, full-stack developer tại Hà Nội: Next.js, NestJS, TypeScript, Go. Gần 5 năm kinh nghiệm, chuyên LMS, ERP trường học, thi trực tuyến và công cụ AI agent.">
+<meta name="author" content="Đỗ Cao Long">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://stop1love1.github.io/">
-<meta property="og:type" content="website">
+<link rel="alternate" hreflang="vi" href="https://stop1love1.github.io/">
+<link rel="alternate" hreflang="en" href="https://stop1love1.github.io/en/">
+<link rel="alternate" hreflang="x-default" href="https://stop1love1.github.io/">
+<meta property="og:type" content="profile">
+<meta property="og:site_name" content="Đỗ Cao Long">
+<meta property="og:locale" content="vi_VN">
 <meta property="og:url" content="https://stop1love1.github.io/">
-<meta property="og:title" content="Đỗ Cao Long – Full-stack developer">
-<meta property="og:description" content="Gần 5 năm kinh nghiệm, hơn 3 năm làm sản phẩm giáo dục: LMS, ERP trường học, thi trực tuyến.">
+<meta property="og:title" content="Đỗ Cao Long – Full-stack developer, AI và EdTech">
+<meta property="og:description" content="Đỗ Cao Long, full-stack developer tại Hà Nội: Next.js, NestJS, TypeScript, Go. Gần 5 năm kinh nghiệm, chuyên LMS, ERP trường học, thi trực tuyến và công cụ AI agent.">
 <meta property="og:image" content="https://stop1love1.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Đỗ Cao Long, full-stack developer, bên cạnh mô hình 3D bốn tầng của một hệ thống web">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d3205a'/%3E%3Cpath d='M16 15 27 21 16 27 5 21z' fill='%23211c24'/%3E%3Cpath d='M16 10 27 16 16 22 5 16z' fill='%232743d8'/%3E%3Cpath d='M16 5 27 11 16 17 5 11z' fill='%23fff'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#d3205a">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=Saira+Condensed:wght@600;800&display=swap">
-<style>
-:root{color-scheme:light dark;
-  --bg:light-dark(#fff,#180a10);--ink:light-dark(#211c24,#fbe9ef);--soft:light-dark(#5d5460,#cdb0bb);
-  --tint:light-dark(#fdeaf0,#29121b);--line:light-dark(#f0b5c8,#5a2a3b);
-  --rose:#d3205a;--mark:light-dark(#c4154e,#ff86aa);--pen:#2743d8;--night:#211c24}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.num{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.08;margin:0;text-wrap:balance}
-h2{font-size:clamp(34px,5vw,50px)}h3{font-size:27px}
-p{margin:0}ul{margin:0;padding:0;list-style:none}a{color:inherit}
-:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
-.in{max-width:1240px;margin:auto;padding-inline:clamp(16px,4vw,40px)}
-section{padding-block:clamp(56px,8vw,104px)}
-
-.top{position:sticky;top:0;z-index:5;background:var(--rose);color:#fff}
-.top .in{display:flex;align-items:center;gap:6px;min-height:60px}
-.top a{text-decoration:none;padding:11px 10px;font-weight:600;font-size:15px;white-space:nowrap}
-.top a:hover{text-decoration:underline;text-underline-offset:5px}
-.top .me{margin-inline:-10px auto;font:800 23px "Saira Condensed",sans-serif}
-.top button{font:600 15px "Be Vietnam Pro",sans-serif;min-height:44px;padding:0 14px;border:1.5px solid #fff;border-radius:22px;background:none;color:#fff;cursor:pointer;white-space:nowrap}
-.top button:hover{background:#fff;color:#b0124a}
-.top :focus-visible,.hero :focus-visible,.end :focus-visible{outline-color:#fff}
-.top nav{display:flex}
-.top nav a{position:relative}.top nav a::after{content:"";position:absolute;inset:auto 10px 6px;height:3px;border-radius:2px;background:#fff;transform:scaleX(0);transition:transform .25s}
-.top nav a.now::after{transform:none}.top nav a:hover{text-decoration:none}.top nav a:hover::after{transform:none}
-@media(max-width:760px){.top .in{flex-wrap:wrap;padding-top:4px}.top nav{order:3;width:100%;justify-content:space-between;margin-inline:-10px;width:calc(100% + 20px)}.top button{min-height:44px}html{scroll-padding-top:112px}}
-
-.hero{background:radial-gradient(circle at 74% 42%,#ec4a7f,var(--rose) 46%,#b0124a 100%);color:#fff;overflow:clip}
-.hero .in.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(12px,2vw,32px);align-items:center}
-.hero h1{font-size:clamp(52px,7.6vw,96px);line-height:1.02}
-.hero .role{font:600 clamp(22px,2.6vw,30px)/1.2 "Saira Condensed",sans-serif;margin:8px 0 20px}
-.hero .say{max-width:50ch;font-size:17px}
-.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:24px;border:1.5px solid currentColor;font:600 16px "Be Vietnam Pro",sans-serif;text-decoration:none;background:none;color:inherit;cursor:pointer;transition:transform .2s,box-shadow .2s}
-.btn.full{background:#fff;color:#b0124a;border-color:#fff}
-.btn:hover{transform:translateY(-3px);box-shadow:0 10px 22px -8px #21081688}.btn:active{transform:none;box-shadow:none}
-.scene{position:relative;height:clamp(480px,70vh,680px);margin-right:-3vw;touch-action:pan-y;cursor:grab}
-.scene:active{cursor:grabbing}
-.scene canvas,.scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .4s}
-.scene.live img{opacity:0}
-.tiers{background:#8f0f3a59}
-.tiers .in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.tiers button{display:flex;flex-direction:column;text-align:left;font:15px/1.5 "Be Vietnam Pro",sans-serif;color:#fff;background:none;border:0;padding:18px 20px 20px;cursor:pointer;border-top:4px solid transparent;transition:background .2s,border-color .2s}
-.tiers button:hover{background:#ffffff14}.tiers button[aria-pressed=true]{background:#ffffff24;border-color:#fff}
-.tiers b{display:block;font:800 23px/1.2 "Saira Condensed",sans-serif;margin-bottom:2px}
-@media(max-width:760px){.hero .in.main{grid-template-columns:minmax(0,1fr)}.hero .copy{padding-top:28px}.scene{height:min(118vw,480px);margin:-8px 0 0}.tiers .in{grid-template-columns:repeat(2,minmax(0,1fr));padding-inline:0}.tiers button{padding:14px 16px}}
-
-/* chiều sâu khi cuộn và khi rê chuột */
-@media(prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){
-.job,.about li,.more>div,table{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 70%;transform-origin:50% 100%}
-@keyframes rise{from{transform:perspective(1100px) rotateX(-16deg) translateY(46px)}}
-.top::after{content:"";position:absolute;inset:auto 0 0;height:3px;background:#fff;transform-origin:0 0;animation:run linear both;animation-timeline:scroll()}
-@keyframes run{from{transform:scaleX(0)}}}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-
-.facts{position:relative;background:var(--night);color:#fff}
-.facts ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding-block:32px}
-.facts .num{display:block;font-size:clamp(38px,5vw,60px)}
-@media(max-width:700px){.facts ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
-.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(28px,5vw,80px)}
-.about .goal{margin-top:20px;color:var(--soft)}
-.about li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:4px 16px;padding-block:18px;border-top:1.5px solid var(--line)}
-.about li:last-child{border-bottom:1.5px solid var(--line)}
-.about li::before{content:"";width:20px;height:20px;border-radius:50%;background:var(--ink);margin-top:5px;grid-row:span 2}
-.about li p{grid-column:2;color:var(--soft)}
-
-.exp{background:var(--tint)}
-.time{margin:36px 0 12px;position:relative}
-.yrs{position:relative;height:28px;font-weight:600;font-size:14px}
-.yrs span{position:absolute;left:var(--x);padding-left:6px}
-.rows{position:relative}
-.rows i{position:absolute;inset-block:-28px 0;left:var(--x);border-left:1.5px solid var(--line)}
-.bar{position:relative;height:50px}
-.bar a{position:absolute;left:var(--x);width:var(--w);inset-block:4px 10px;border-radius:12px;background:var(--rose);color:#fff;display:flex;align-items:center;padding-inline:14px;font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
-.bar a.out span{position:absolute;right:calc(100% + 10px);color:var(--ink)}
-.bar a.own{background:var(--pen)}
-.bar a{box-shadow:inset 0 2px 0 #ffffff55,0 5px 0 #8f0f3a,0 12px 16px -6px #21081655;transition:transform .2s}.bar a.own{box-shadow:inset 0 2px 0 #ffffff55,0 5px 0 #162a91,0 12px 16px -6px #21081655}.bar a:hover{transform:translateY(-4px)}
-.job{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:16px clamp(24px,5vw,72px);padding-block:40px;border-top:1.5px solid var(--line)}
-.job .when{color:var(--mark);font:800 24px "Saira Condensed",sans-serif;margin-bottom:6px}
-.job .who{color:var(--soft);margin-top:8px}
-.job .tech{margin-top:14px;font-size:14px;color:var(--soft)}
-.dots li{position:relative;padding-left:24px;margin-bottom:11px;max-width:72ch}
-.dots li::before{content:"";position:absolute;left:0;top:.42em;width:11px;height:11px;border-radius:50%;border:2px solid var(--mark)}
-.job .sum{margin-bottom:16px;font-weight:600;max-width:68ch}
-@media(min-width:761px){.job>div:first-child{position:sticky;top:92px;align-self:start}}
-@media(max-width:760px){.about,.job{grid-template-columns:minmax(0,1fr)}.job{padding-block:32px}.bar a{font-size:13px;padding-inline:10px}}
-
-.fox{background:var(--night);color:#fff}
-.fox .head{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px 48px;align-items:end}
-.fox h2{font-size:clamp(48px,8vw,88px)}
-.fox .head p{font-size:17px;max-width:62ch}
-.stage{perspective:1500px;margin-block:48px}
-.map{display:grid;gap:14px;transform-style:preserve-3d;transform:rotateX(calc(9deg + var(--rx,0deg))) rotateY(var(--ry,0deg));transition:transform .25s ease-out}
-.map>div,.map>div>div{transform-style:preserve-3d}
-.map>div:not(.lib)>div{transition:transform .25s;box-shadow:0 6px 0 #0c090e,0 24px 30px -14px #000}
-.map .apps>div{transform:translateZ(46px);box-shadow:0 20px 30px -12px #000c}.map .lib{transform:translateZ(34px);box-shadow:0 6px 0 #8f0f3a,0 24px 30px -12px #000c}
-.map .two>div{transform:translateZ(18px)}
-@media(hover:hover){.map .apps>div:hover{transform:translateZ(80px)}.map .two>div:hover,.map .infra>div:hover{transform:translateZ(48px)}}
-.map>div{display:grid;gap:10px}
-.apps{grid-template-columns:repeat(5,minmax(0,1fr))}
-.apps div{background:#fff;color:#211c24;border-radius:14px 14px 0 0;padding:14px 12px 18px;font-weight:600;border-top:10px solid var(--rose)}
-.map .lib{background:var(--rose);border-radius:0 0 14px 14px;padding:14px 18px;font-weight:600;margin-top:-10px;text-align:center}
-.two{grid-template-columns:1.25fr 1fr}
-.two div,.infra div{background:linear-gradient(160deg,#4a3f50,#342c39);border:0;box-shadow:inset 0 1.5px 0 #ffffff2e;border-radius:14px;padding:18px}
-.two p,.infra p{color:#dccbd4}
-.infra{grid-template-columns:repeat(4,minmax(0,1fr))}
-.infra b,.two b{font:800 22px/1.2 "Saira Condensed",sans-serif;display:block;margin-bottom:4px}
-.mods{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:14px}
-.mods li{font:600 clamp(21px,2.6vw,29px)/1.35 "Saira Condensed",sans-serif}
-.fox h3+.mods{margin-bottom:32px}
-@media(max-width:700px){.fox .head,.two{grid-template-columns:minmax(0,1fr)}.apps,.infra{grid-template-columns:repeat(2,minmax(0,1fr))}.apps div{border-radius:12px;padding-bottom:12px}.apps div:first-child{grid-column:1/-1}.map .lib{margin:0;border-radius:12px}}
-
-.skill .note{color:var(--soft);margin:12px 0 28px;max-width:62ch}
-.cols{columns:2;column-gap:64px;margin-bottom:40px}
-table{width:100%;border-collapse:collapse;break-inside:avoid;margin-bottom:32px}
-th{text-align:left;font-weight:400;padding:7px 8px 7px 0}
-thead th{font-weight:600;font-size:13px;text-align:center;padding-inline:0;color:var(--soft);width:46px}
-thead th:first-child{text-align:left;width:auto;font:800 25px "Saira Condensed",sans-serif;color:var(--mark)}
-tbody tr{border-top:1px solid var(--line)}
-td{text-align:center;padding:0;width:46px}
-td i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line);vertical-align:middle}tbody tr:hover{background:var(--tint)}tbody th{padding-left:8px}
-td i.on{width:22px;height:22px;background:radial-gradient(circle at 34% 28%,#ff9dbb,#d3205a 48%,#8f0f3a);box-shadow:0 4px 6px -2px #21081666}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 48px}
-.more p{color:var(--soft);margin-top:6px}
-@media(max-width:860px){.cols{columns:1}.more{grid-template-columns:minmax(0,1fr)}}
-
-.end{background:var(--rose);color:#fff}
-.end p{max-width:58ch;font-size:17px;margin-top:16px}
-.end small{display:block;margin-top:64px;font-size:14px}
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Geologica:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"ProfilePage","url":"https://stop1love1.github.io/","inLanguage":["vi","en"],"mainEntity":{"@type":"Person","@id":"https://stop1love1.github.io/#me","name":"Đỗ Cao Long","alternateName":["Do Cao Long","stop1love1"],"url":"https://stop1love1.github.io/","image":"https://stop1love1.github.io/og.png","email":"mailto:dclong2504@gmail.com","jobTitle":"Full-stack developer","worksFor":{"@type":"Organization","name":"CMC Global"},"address":{"@type":"PostalAddress","addressLocality":"Hà Nội","addressCountry":"VN"},"knowsLanguage":["vi","en"],"knowsAbout":["Next.js","React","NestJS","Node.js","TypeScript","Go","MongoDB","PostgreSQL","Redis","Kafka","Docker","Kubernetes","AWS","Micro-frontend","Learning management system","EdTech","AI agents"],"sameAs":["https://github.com/stop1love1"]}}
+</script>
 </head>
 <body>
-<header class="top"><div class="in">
-  <a class="me" href="#top">Đỗ Cao Long</a>
-  <nav aria-label="Mục lục">
+<div id="sky" aria-hidden="true"></div>
+<a class="skip" href="#main" data-en="Skip to content">Đến nội dung chính</a>
+<header class="top">
+  <a class="me" href="#top"><img src="icon.svg" alt="" width="30" height="30">Đỗ Cao Long</a>
+  <nav aria-label="Menu">
     <a href="#experience" data-en="Experience">Kinh nghiệm</a>
+    <a href="#ai">AI</a>
     <a href="#foxedu">FoxEdu</a>
     <a href="#skills" data-en="Skills">Kỹ năng</a>
     <a href="#contact" data-en="Contact">Liên hệ</a>
   </nav>
-  <button id="lang" type="button" lang="en">English</button>
-</div></header>
+  <button id="lang" type="button" aria-label="Switch to English">EN</button>
+</header>
 
-<main id="top">
-<div class="hero"><div class="in main">
-  <div class="copy">
-    <h1>Đỗ Cao Long</h1>
-    <p class="role" data-en="Full-stack developer, Hanoi">Full-stack developer, Hà Nội</p>
-    <p class="say" data-en="I build software for education: LMS platforms, school ERP, real-time online exams and online code judging. Mostly with Next.js, NestJS, TypeScript and MongoDB, from the first feature to running it in production.">Tôi xây phần mềm cho giáo dục: nền tảng LMS, ERP cho trường học, thi trực tuyến thời gian thực và chấm code online. Chủ yếu bằng Next.js, NestJS, TypeScript và MongoDB, từ tính năng đầu tiên đến vận hành production.</p>
-    <div class="go">
-      <a class="btn full" href="#foxedu" data-en="See FoxEdu">Xem dự án FoxEdu</a>
-      <a class="btn" href="#contact" data-en="Contact me">Liên hệ</a>
-    </div>
-  </div>
-  <div class="scene" id="scene"><img src="stack.webp" alt=""></div>
+<main id="main">
+<section class="stop hero" id="top" data-stop="hero"><article>
+  <h1>Đỗ Cao Long</h1>
+  <p class="role" data-en="Full-stack developer, Hanoi">Full-stack developer, Hà Nội</p>
+  <p class="say" data-en="I build software for education, from LMS platforms and school ERP to real-time online exams, and tools that put AI agents to work. Scroll to fly through the systems I have built.">Tôi xây phần mềm cho giáo dục, từ LMS, ERP trường học đến thi trực tuyến thời gian thực, và làm công cụ điều phối AI agent. Cuộn để bay qua những hệ thống tôi đã xây.</p>
+  <div class="go">
+    <a class="btn full" href="#foxedu" data-en="See FoxEdu">Xem dự án FoxEdu</a>
+    <a class="btn" href="#contact" data-en="Contact me">Liên hệ</a>
+  </div></article>
+  <img class="poster" src="stack.webp" alt="" width="960" height="1200">
+</section>
+
+<div id="system">
+<section class="stop" data-stop="apps"><article><h2 data-en="Applications">Ứng dụng</h2>
+  <p data-en="A Next.js micro-frontend architecture, with shared components across many apps in one system.">Kiến trúc micro-frontend bằng Next.js, component dùng chung cho nhiều ứng dụng trong một hệ thống.</p>
+  <p data-en="From responsive landing pages in React and Vue.js to admin screens and operational data views.">Từ landing page responsive bằng React, Vue.js đến màn hình quản trị và dữ liệu vận hành.</p>
+</article></section>
+<section class="stop" data-stop="services"><article><h2 data-en="Services">Dịch vụ</h2>
+  <p data-en="NestJS and Go microservices for documents, notifications, online exams and code compilation.">Microservice NestJS và Go cho tài liệu, thông báo, thi trực tuyến, trình biên dịch mã nguồn.</p>
+  <p data-en="Real-time over WebSocket, authentication with Keycloak or home-built SSO.">Thời gian thực qua WebSocket, xác thực với Keycloak hoặc SSO tự xây.</p>
+</article></section>
+<section class="stop" data-stop="data"><article><h2 data-en="Data">Dữ liệu</h2>
+  <p data-en="Query optimisation, reports and statistics for a large user base.">Tối ưu truy vấn, làm báo cáo và thống kê cho lượng người dùng lớn.</p>
+  <p data-en="Redis takes load off the database, Kafka absorbs heavy jobs, MongoDB Replica Sets keep the system available.">Redis giảm tải cho database, Kafka nhận tác vụ nặng, MongoDB Replica Sets giữ hệ thống luôn sẵn sàng.</p>
+</article></section>
+<section class="stop" data-stop="infra"><article><h2 data-en="Infrastructure">Hạ tầng</h2>
+  <p data-en="Packaged with Docker, running on Kubernetes in AWS or on Ubuntu VPS with Coolify, load balanced by Nginx.">Đóng gói bằng Docker, chạy trên Kubernetes ở AWS hoặc VPS Ubuntu với Coolify, cân bằng tải bằng Nginx.</p>
+  <p data-en="Automated CI/CD, centralised logs and alerts to resolve incidents in time.">CI/CD tự động, log tập trung và cảnh báo để xử lý sự cố kịp thời.</p>
+</article></section>
 </div>
-<div class="tiers"><div class="in" id="tiers">
-  <button type="button" aria-pressed="false"><b data-en="Applications">Ứng dụng</b><span data-en="Next.js and React for admins, learners and portals">Next.js, React cho quản trị, học viên, cổng thông tin</span></button>
-  <button type="button" aria-pressed="false"><b data-en="Services">Dịch vụ</b><span data-en="NestJS and Go microservices, real-time, SSO">Microservice NestJS và Go, thời gian thực, SSO</span></button>
-  <button type="button" aria-pressed="false"><b data-en="Data">Dữ liệu</b><span data-en="MongoDB, PostgreSQL, Redis cache, Kafka queues">MongoDB, PostgreSQL, cache Redis, hàng đợi Kafka</span></button>
-  <button type="button" aria-pressed="false"><b data-en="Infrastructure">Hạ tầng</b><span data-en="Docker and Kubernetes on AWS, GCP, CI/CD">Docker, Kubernetes trên AWS, GCP, CI/CD</span></button>
-</div></div></div>
 
-<div class="facts"><ul class="in">
-  <li><span class="num" data-en="Nearly 5 years">Gần 5 năm</span><span data-en="building software">phát triển phần mềm</span></li>
-  <li><span class="num" data-en="3+ years">Hơn 3 năm</span><span data-en="in education products">làm sản phẩm giáo dục</span></li>
-  <li><span class="num" data-en="8 people">8 người</span><span data-en="team I led, 06/2025 – 08/2026">nhóm tôi dẫn dắt, 06/2025 – 08/2026</span></li>
-  <li><span class="num" data-en="5 apps">5 ứng dụng</span><span data-en="in FoxEdu, built and run solo">trong FoxEdu, tự xây và vận hành</span></li>
-</ul></div>
-
-<section id="about"><div class="in about">
-  <div>
-    <h2 data-en="I know how education works, not just how to code">Hiểu nghiệp vụ giáo dục, không chỉ viết code</h2>
-    <p class="goal" data-en="My goal for the next 2–3 years is to grow into a Tech Lead: setting technical direction, leading a team and building products that stay stable and scale well.">Mục tiêu 2–3 năm tới của tôi là trở thành Tech Lead: định hướng kiến trúc kỹ thuật, dẫn dắt đội ngũ và xây dựng các sản phẩm ổn định, dễ mở rộng.</p>
-  </div>
-  <ul>
-    <li><h3 data-en="Education domain">Nghiệp vụ đào tạo</h3><p data-en="Over 3 years on LMS, school ERP and online exams, close to how training and academic administration really work.">Hơn 3 năm với LMS, ERP trường học và thi trực tuyến, nắm quy trình đào tạo và quản lý học vụ.</p></li>
-    <li><h3 data-en="Team leadership">Dẫn dắt nhóm</h3><p data-en="Led a team of 8, ran the development process and trained new members.">Team leader nhóm 8 thành viên, quản lý quy trình phát triển và đào tạo thành viên mới.</p></li>
-    <li><h3 data-en="The whole product lifecycle">Trọn vòng đời sản phẩm</h3><p data-en="Working through requirements with BAs, then building, deploying and operating real systems.">Cùng BA phân tích yêu cầu, rồi phát triển, triển khai và vận hành hệ thống thực tế.</p></li>
-    <li><h3 data-en="Ownership after handover">Trách nhiệm sau bàn giao</h3><p data-en="Monitoring, reporting and resolving incidents promptly once the product is live.">Theo dõi, báo cáo và xử lý sự cố kịp thời khi sản phẩm đã chạy.</p></li>
-  </ul>
-</div></section>
-
-<section id="experience" class="exp"><div class="in">
-  <h2 data-en="Experience">Kinh nghiệm làm việc</h2>
-  <div class="time">
-    <div class="yrs"><span style="--x:0%">2022</span><span style="--x:18.6%">2023</span><span style="--x:39%">2024</span><span style="--x:59.3%">2025</span><span style="--x:79.7%">2026</span></div>
-    <div class="rows">
-      <i style="--x:0%"></i><i style="--x:18.6%"></i><i style="--x:39%"></i><i style="--x:59.3%"></i><i style="--x:79.7%"></i>
-      <div class="bar"><a href="#dcv" style="--x:0%;--w:32.2%">DCV</a></div>
-      <div class="bar"><a href="#lms" style="--x:32.2%;--w:27.1%">LMS Edusoft</a></div>
-      <div class="bar"><a href="#erp" style="--x:59.3%;--w:33.9%" data-en="Education ERP">ERP giáo dục</a></div>
-      <div class="bar"><a href="#foxedu" class="own" style="--x:69.5%;--w:30.5%">FoxEdu</a></div>
-      <div class="bar"><a href="#cmc" class="out" style="--x:91.5%;--w:8.5%"><span>CMC Global</span></a></div>
-    </div>
-  </div>
-
-  <article class="job" id="cmc">
-    <div><p class="when" data-en="08/2026 – present">08/2026 – hiện tại</p><h3>CMC Global</h3>
-      <p class="who" data-en="Software Engineer, LMS project for an enterprise client, team of 12">Software Engineer, dự án LMS cho khách hàng doanh nghiệp, nhóm 12 người</p>
-      <p class="tech">React, Ant Design, NestJS, PostgreSQL, Redis, Kafka, Docker, AWS, Kubernetes, CDN</p></div>
-    <div><p class="sum" data-en="A learning management system serving a large user base.">Hệ thống quản lý học tập và đào tạo trực tuyến phục vụ lượng người dùng lớn.</p>
+<div id="experience">
+<section class="stop" data-stop="career"><article>
+  <h2 data-en="Nearly 5 years, one step at a time">Gần 5 năm, từng bậc một</h2>
+  <p data-en="Over 3 of those years on education products, close to how training and academic administration really work.">Hơn 3 năm trong đó làm sản phẩm giáo dục, nắm nghiệp vụ đào tạo và quản lý học vụ.</p>
+  <p data-en="I work through the whole lifecycle, from requirements with BAs to production, and stay responsible after handover.">Tôi tham gia trọn vòng đời sản phẩm, từ phân tích yêu cầu cùng BA đến production, và có trách nhiệm cả sau khi bàn giao.</p>
+  <nav class="years" aria-label="2022–2026"><a href="#dcv"><b>2022</b>DCV</a><a href="#lms"><b>2023</b>LMS Edusoft</a><a href="#erp"><b>2025</b><span data-en="Education ERP">ERP giáo dục</span></a><a href="#cmc"><b>2026</b>CMC Global</a></nav>
+</article></section>
+<section class="stop" id="dcv" data-stop="dcv"><article>
+    <header><p class="when">02/2022 – 08/2023</p><h3 data-en="Vietnam Data Communication JSC (DCV)">Công ty CP Truyền dữ liệu Việt Nam (DCV)</h3>
+      <p class="who" data-en="Full-stack developer, team of 10">Full-stack developer, nhóm 10 người</p></header>
+    <p class="sum" data-en="Marketing website, landing pages and internal web modules for a data and telecom company.">Website marketing, landing page và các module web nội bộ cho doanh nghiệp dữ liệu, viễn thông.</p>
     <ul class="dots">
-      <li data-en="Optimise queries behind key features; build reports and statistics that hold up under many users.">Tối ưu truy vấn cho các tính năng quan trọng, làm báo cáo và thống kê đáp ứng số lượng người dùng lớn.</li>
-      <li data-en="Deploy and operate services on AWS with Kubernetes; use k9s to watch pods, read logs and resolve production incidents.">Triển khai và vận hành dịch vụ trên AWS với Kubernetes; dùng k9s theo dõi pod, xem log và xử lý sự cố production.</li>
-      <li data-en="Move heavy work (data sync, notifications, report aggregation) to Kafka to take load off the main system.">Đưa tác vụ nặng (đồng bộ dữ liệu, gửi thông báo, tổng hợp báo cáo) sang xử lý bất đồng bộ qua Kafka để giảm tải hệ thống chính.</li>
-      <li data-en="Cache frequently read data in Redis to relieve PostgreSQL; serve video, documents and images through a CDN.">Cache dữ liệu truy cập thường xuyên bằng Redis để giảm tải PostgreSQL; phân phối video, tài liệu, hình ảnh qua CDN.</li>
-    </ul></div>
-  </article>
-
-  <article class="job" id="erp">
-    <div><p class="when">01/2025 – 08/2026</p><h3 data-en="Multi-tenant education ERP">ERP multi-tenant cho giáo dục</h3>
-      <p class="who" data-en="Full-stack developer, team leader from 06/2025, team of 8">Full-stack developer, team leader từ 06/2025, nhóm 8 người</p>
-      <p class="tech">NestJS, Next.js, React, Ant Design, shadcn, Go, MongoDB, Redis, WebSocket, Keycloak, GCP, Docker, Nginx</p></div>
-    <div><p class="sum" data-en="Digital transformation for universities, colleges, vocational schools, training centres and K12.">Giải pháp chuyển đổi số cho trường đại học, cao đẳng, trung cấp, trung tâm và K12.</p>
+      <li data-en="Built fast, responsive landing pages and marketing interfaces with React, Vue.js and SCSS.">Phát triển landing page và giao diện tiếp thị responsive, hiệu suất cao bằng React, Vue.js và SCSS.</li>
+      <li data-en="Worked with BAs and the tech lead on UI components and operational data views for internal admin modules.">Phối hợp với BA và tech lead làm giao diện và màn hình dữ liệu vận hành cho module quản trị nội bộ.</li>
+      <li data-en="Optimised font loading, layout rendering and cross-browser support on desktop and mobile.">Tối ưu tải phông chữ, hiển thị bố cục và tương thích nhiều trình duyệt trên máy tính lẫn di động.</li>
+      <li data-en="Took part in code reviews, UI/UX refinement and functional checks on staging.">Tham gia review code, tinh chỉnh UI/UX và kiểm tra chức năng trên staging.</li>
+    </ul>
+      <ul class="chips"><li>React</li><li>Vue.js</li><li>NestJS</li><li>JavaScript</li><li>HTML5</li><li>SCSS</li></ul>
+</article></section>
+<section class="stop" id="lms" data-stop="lms"><article>
+    <header><p class="when">09/2023 – 12/2024</p><h3 data-en="Edusoft LMS platform">Nền tảng LMS Edusoft</h3>
+      <p class="who" data-en="Full-stack developer, team of 4">Full-stack developer, nhóm 4 người</p></header>
+    <p class="sum" data-en="Production infrastructure and a distributed file service for the Edusoft education ecosystem.">Hạ tầng production và dịch vụ quản lý tệp phân tán cho hệ sinh thái giáo dục Edusoft.</p>
+    <ul class="dots">
+      <li data-en="Containerised services with Nixpacks and Docker into lean, reproducible production images.">Container hóa dịch vụ bằng Nixpacks và Docker thành các image gọn nhẹ, tái lập được cho production.</li>
+      <li data-en="Set up Nginx as reverse proxy and load balancer in front of the NestJS instances to reduce latency.">Cấu hình Nginx làm reverse proxy và load balancer trước các instance NestJS để giảm độ trễ.</li>
+      <li data-en="Automated deployment on Ubuntu VPS with Coolify, triggered by Git webhooks.">Tự động hóa triển khai trên VPS Ubuntu với Coolify, kích hoạt bằng Git webhook.</li>
+      <li data-en="Set up centralised logging, telemetry and automatic alerts to diagnose production issues in time.">Thiết lập ghi log tập trung, telemetry và cảnh báo tự động để chẩn đoán kịp thời sự cố production.</li>
+    </ul>
+      <ul class="chips"><li>React</li><li>NestJS</li><li>Node.js</li><li>Nixpacks</li><li>Docker</li><li>Nginx</li><li>Coolify</li><li>Ubuntu</li><li>Git webhook</li></ul>
+</article></section>
+<section class="stop" id="erp" data-stop="erp"><article>
+    <header><p class="when">01/2025 – 08/2026</p><h3 data-en="Multi-tenant education ERP">ERP multi-tenant cho giáo dục</h3>
+      <p class="who" data-en="Full-stack developer, team leader from 06/2025, team of 8">Full-stack developer, team leader từ 06/2025, nhóm 8 người</p></header>
+    <p class="sum" data-en="Digital transformation for universities, colleges, vocational schools, training centres and K12.">Giải pháp chuyển đổi số cho trường đại học, cao đẳng, trung cấp, trung tâm và K12.</p>
     <ul class="dots">
       <li data-en="Built NestJS microservices for documents, notifications, online exams (Go API) and a code compiler, with GCP and Keycloak integration.">Xây dựng các microservice NestJS: tài liệu, thông báo, thi trực tuyến (API bằng Go), trình biên dịch mã nguồn, tích hợp GCP và Keycloak.</li>
       <li data-en="Developed a Next.js micro-frontend architecture with shared components reused across applications.">Phát triển kiến trúc micro-frontend bằng Next.js với component dùng chung cho nhiều ứng dụng.</li>
       <li data-en="Used Redis caching, MongoDB Replica Sets and WebSocket for performance, high availability and real-time features.">Dùng Redis cache, MongoDB Replica Sets và WebSocket cho hiệu năng, tính sẵn sàng cao và giao tiếp thời gian thực.</li>
       <li data-en="Managed CI/CD, versioning, changelogs and webhooks; packaged with Nixpacks and Docker; deployed to Ubuntu VPS with Coolify behind an Nginx load balancer.">Quản lý CI/CD, version, changelog và webhook; đóng gói bằng Nixpacks và Docker; triển khai lên VPS Ubuntu với Coolify, cân bằng tải bằng Nginx.</li>
       <li data-en="Refactored modules to SOLID principles with AI tools (Claude, Cursor, Codex); managed and trained new members.">Tái cấu trúc module theo SOLID với công cụ AI (Claude, Cursor, Codex); quản lý và đào tạo thành viên mới.</li>
-    </ul></div>
-  </article>
-
-  <article class="job" id="lms">
-    <div><p class="when">09/2023 – 12/2024</p><h3 data-en="Edusoft LMS platform">Nền tảng LMS Edusoft</h3>
-      <p class="who" data-en="Full-stack developer, team of 4">Full-stack developer, nhóm 4 người</p>
-      <p class="tech">React, NestJS, Node.js, Nixpacks, Docker, Nginx, Coolify, Ubuntu, Git webhook</p></div>
-    <div><p class="sum" data-en="Production infrastructure and a distributed file service for the Edusoft education ecosystem.">Hạ tầng production và dịch vụ quản lý tệp phân tán cho hệ sinh thái giáo dục Edusoft.</p>
+    </ul>
+      <ul class="chips"><li>NestJS</li><li>Next.js</li><li>React</li><li>Ant Design</li><li>shadcn</li><li>Go</li><li>MongoDB</li><li>Redis</li><li>WebSocket</li><li>Keycloak</li><li>GCP</li><li>Docker</li><li>Nginx</li></ul>
+</article></section>
+<section class="stop" id="cmc" data-stop="cmc"><article>
+    <header><p class="when" data-en="08/2026 – present">08/2026 – hiện tại</p><h3>CMC Global</h3>
+      <p class="who" data-en="Software Engineer, LMS project for an enterprise client, team of 12">Software Engineer, dự án LMS cho khách hàng doanh nghiệp, nhóm 12 người</p></header>
+    <p class="sum" data-en="A learning management system serving a large user base.">Hệ thống quản lý học tập và đào tạo trực tuyến phục vụ lượng người dùng lớn.</p>
     <ul class="dots">
-      <li data-en="Containerised services with Nixpacks and Docker into lean, reproducible production images.">Container hóa dịch vụ bằng Nixpacks và Docker thành các image gọn nhẹ, tái lập được cho production.</li>
-      <li data-en="Set up Nginx as reverse proxy and load balancer in front of the NestJS instances to reduce latency.">Cấu hình Nginx làm reverse proxy và load balancer trước các instance NestJS để giảm độ trễ.</li>
-      <li data-en="Automated deployment on Ubuntu VPS with Coolify, triggered by Git webhooks.">Tự động hóa triển khai trên VPS Ubuntu với Coolify, kích hoạt bằng Git webhook.</li>
-      <li data-en="Set up centralised logging, telemetry and automatic alerts to diagnose production issues in time.">Thiết lập ghi log tập trung, telemetry và cảnh báo tự động để chẩn đoán kịp thời sự cố production.</li>
-    </ul></div>
-  </article>
+      <li data-en="Optimise queries behind key features; build reports and statistics that hold up under many users.">Tối ưu truy vấn cho các tính năng quan trọng, làm báo cáo và thống kê đáp ứng số lượng người dùng lớn.</li>
+      <li data-en="Deploy and operate services on AWS with Kubernetes; use k9s to watch pods, read logs and resolve production incidents.">Triển khai và vận hành dịch vụ trên AWS với Kubernetes; dùng k9s theo dõi pod, xem log và xử lý sự cố production.</li>
+      <li data-en="Move heavy work (data sync, notifications, report aggregation) to Kafka to take load off the main system.">Đưa tác vụ nặng (đồng bộ dữ liệu, gửi thông báo, tổng hợp báo cáo) sang xử lý bất đồng bộ qua Kafka để giảm tải hệ thống chính.</li>
+      <li data-en="Cache frequently read data in Redis to relieve PostgreSQL; serve video, documents and images through a CDN.">Cache dữ liệu truy cập thường xuyên bằng Redis để giảm tải PostgreSQL; phân phối video, tài liệu, hình ảnh qua CDN.</li>
+    </ul>
+      <ul class="chips"><li>React</li><li>Ant Design</li><li>NestJS</li><li>PostgreSQL</li><li>Redis</li><li>Kafka</li><li>Docker</li><li>AWS</li><li>Kubernetes</li><li>CDN</li><li>Claude</li></ul>
+</article></section>
+</div>
 
-  <article class="job" id="dcv">
-    <div><p class="when">02/2022 – 08/2023</p><h3 data-en="Vietnam Data Communication JSC (DCV)">Công ty CP Truyền dữ liệu Việt Nam (DCV)</h3>
-      <p class="who" data-en="Full-stack developer, team of 10">Full-stack developer, nhóm 10 người</p>
-      <p class="tech">React, Vue.js, NestJS, JavaScript, HTML5, SCSS</p></div>
-    <div><p class="sum" data-en="Marketing website, landing pages and internal web modules for a data and telecom company.">Website marketing, landing page và các module web nội bộ cho doanh nghiệp dữ liệu, viễn thông.</p>
-    <ul class="dots">
-      <li data-en="Built fast, responsive landing pages and marketing interfaces with React, Vue.js and SCSS.">Phát triển landing page và giao diện tiếp thị responsive, hiệu suất cao bằng React, Vue.js và SCSS.</li>
-      <li data-en="Worked with BAs and the tech lead on UI components and operational data views for internal admin modules.">Phối hợp với BA và tech lead làm giao diện và màn hình dữ liệu vận hành cho module quản trị nội bộ.</li>
-      <li data-en="Optimised font loading, layout rendering and cross-browser support on desktop and mobile.">Tối ưu tải phông chữ, hiển thị bố cục và tương thích nhiều trình duyệt trên máy tính lẫn di động.</li>
-      <li data-en="Took part in code reviews, UI/UX refinement and functional checks on staging.">Tham gia review code, tinh chỉnh UI/UX và kiểm tra chức năng trên staging.</li>
-    </ul></div>
-  </article>
-</div></section>
+<div id="ai">
+<section class="stop" data-stop="ai"><article>
+  <h2 data-en="Working with AI agents">Làm việc cùng AI agent</h2>
+  <p data-en="I use AI as part of the engineering process, and build tools so that its output is checked before it ships.">Tôi đưa AI vào quy trình kỹ thuật hằng ngày, và tự làm công cụ để kết quả của AI được kiểm tra trước khi bàn giao.</p>
+  <ul class="use">
+        <li data-en="Used Claude, Cursor and Codex to refactor modules and apply SOLID principles across the education ERP services.">Dùng Claude, Cursor và Codex để tái cấu trúc module và áp dụng SOLID trên các dịch vụ của hệ thống ERP giáo dục.</li>
+        <li data-en="Work with Claude on the enterprise LMS project at CMC Global.">Làm việc với Claude trong dự án LMS doanh nghiệp tại CMC Global.</li>
+        <li data-en="Build open AI projects: coordinating coding agents across repos, and an AI assistant for websites.">Phát triển dự án AI công khai: điều phối agent viết code qua nhiều repo và trợ lý AI cho website.</li>
+      </ul>
+</article></section>
+<section class="stop" id="claude-bridge" data-stop="bridge"><article>
+      <h3>Claude Bridge</h3>
+      <p data-en="One dashboard to dispatch Claude across every repo. Describe a task; it picks the repos involved and runs an agent in each.">Một dashboard điều phối Claude qua nhiều repo. Mô tả công việc, hệ thống tự chọn các repo liên quan và chạy agent trong từng repo.</p>
+      <ul class="dots">
+        <li data-en="A coordinator spawns coder, reviewer and fixer agents, streamed live to one screen.">Agent điều phối tạo các agent coder, reviewer và fixer, theo dõi trực tiếp trên một màn hình.</li>
+        <li data-en="Tasks can be created, watched and stopped from a phone through Telegram.">Tạo việc, theo dõi và dừng agent từ điện thoại qua Telegram.</li>
+        <li data-en="Every run passes six checks before it counts as done; a failure goes back to a fixing agent.">Mỗi lần chạy phải qua sáu bước kiểm tra mới được tính là xong; bước nào lỗi thì trả lại cho agent sửa.</li>
+      </ul>
+      <ol class="gate"><li>Test, lint, build</li><li>Preflight</li><li>Claim vs diff</li><li>API contract</li><li>Style critic</li><li>Semantic</li></ol>
+      <ul class="chips"><li>Next.js 16</li><li>TypeScript</li><li>Tailwind</li><li>Claude Code</li><li>Telegram</li></ul>
+      <a class="btn full" href="https://github.com/stop1love1/claude-bridge" data-en="Claude Bridge on GitHub">Xem Claude Bridge trên GitHub</a>
+    </article></section>
+<section class="stop" id="plugo" data-stop="plugo"><article>
+      <h3>Plugo</h3>
+      <p data-en="An AI assistant for any website, added with a single script tag.">Trợ lý AI cho mọi website, nhúng bằng một thẻ script.</p>
+      <ul class="dots">
+        <li data-en="Answers from your own content: crawled pages, uploaded files or manual entries.">Trả lời từ nội dung của chính website: trang đã crawl, file tải lên hoặc nhập tay.</li>
+        <li data-en="Calls your APIs to search, order or look up status inside the chat.">Gọi API để tìm kiếm, đặt hàng hoặc tra cứu ngay trong khung chat.</li>
+        <li data-en="Works with Claude, GPT, Gemini or local models through Ollama.">Chạy với Claude, GPT, Gemini hoặc model cục bộ qua Ollama.</li>
+        <li data-en="Self-hosted, open source under the MIT licence.">Tự host, mã nguồn mở theo giấy phép MIT.</li>
+      </ul>
+      <ul class="chips"><li>Python</li><li>Node.js</li><li>WebSocket</li></ul>
+      <a class="btn full" href="https://github.com/stop1love1/plugo" data-en="Plugo on GitHub">Xem Plugo trên GitHub</a>
+    </article></section>
+</div>
 
-<section id="foxedu" class="fox"><div class="in">
-  <div class="head">
-    <h2>FoxEdu</h2>
-    <p data-en="Personal project, 07/2025 to present. Built and operated by me.">Dự án cá nhân, 07/2025 đến nay. Tự xây dựng và vận hành.</p>
-    <p data-en="A multi-tenant LMS for schools, training centres and companies: courses, classes, online exams, digital certificates and internal training.">Nền tảng LMS multi-tenant cho trường học, trung tâm và doanh nghiệp: khóa học, lớp học, thi trực tuyến, chứng chỉ số và đào tạo nội bộ.</p>
-    <div><a class="btn full" href="https://foxedu.io.vn" data-en="Open foxedu.io.vn">Mở foxedu.io.vn</a></div>
-  </div>
-  <div class="stage"><div class="map" id="map">
-    <div class="apps">
-      <div data-en="Admin">Quản trị</div><div data-en="Learner">Học viên</div><div data-en="Portal">Cổng thông tin</div><div data-en="Authentication">Xác thực</div><div data-en="System admin">Quản trị hệ thống</div>
-    </div>
-    <div class="lib" data-en="5 Next.js apps in one multi-zone monorepo, sharing UI library, hooks and API client">5 ứng dụng Next.js trong một monorepo multi-zone, chung thư viện UI, hooks và API client</div>
-    <div class="two">
-      <div><b data-en="NestJS multi-tenant backend">Backend NestJS multi-tenant</b><p data-en="Domain-based RBAC, audit log, home-built SSO shared by all apps, OAuth sign-in, real-time over WebSocket. Data in MongoDB and Redis.">Phân quyền RBAC theo nghiệp vụ, audit log, SSO tự xây dùng chung cho các ứng dụng, đăng nhập OAuth, thời gian thực qua WebSocket. Dữ liệu trên MongoDB và Redis.</p></div>
-      <div><b data-en="Standalone exam platform in Go">Nền tảng thi độc lập bằng Go</b><p data-en="Microservices on LTI 1.3 and QTI 3.0: autosave over WebSocket, automatic grading, proctoring.">Microservices theo chuẩn LTI 1.3 và QTI 3.0: autosave qua WebSocket, chấm điểm tự động, giám sát thi.</p></div>
-    </div>
-    <div class="infra">
-      <div><b>Vercel</b><p data-en="Frontend hosting">Chạy frontend</p></div>
-      <div><b>Docker, AWS</b><p data-en="Containerised backend">Backend container hóa</p></div>
-      <div><b>GitLab CI/CD</b><p data-en="Self-hosted runner">Runner tự host</p></div>
-      <div><b>Playwright</b><p data-en="End-to-end tests">Kiểm thử E2E</p></div>
-    </div>
-  </div>
-  </div>
-  <h3 data-en="Modules I built">Các phân hệ đã xây dựng</h3>
+<div id="foxedu">
+<section class="stop" data-stop="fox"><article>
+  <h2 class="huge">FoxEdu</h2>
+  <p class="when" data-en="Personal project, 07/2025 to present. Built and operated by me.">Dự án cá nhân, 07/2025 đến nay. Tự xây dựng và vận hành.</p>
+  <p data-en="A multi-tenant LMS for schools, training centres and companies: courses, classes, online exams, digital certificates and internal training.">Nền tảng LMS multi-tenant cho trường học, trung tâm và doanh nghiệp: khóa học, lớp học, thi trực tuyến, chứng chỉ số và đào tạo nội bộ.</p>
+  <div class="go"><a class="btn full" href="https://foxedu.io.vn" data-en="Open foxedu.io.vn">Mở foxedu.io.vn</a></div>
+</article></section>
+<section class="stop" data-stop="foxin"><article>
+  <h2 data-en="Inside FoxEdu">Bên trong FoxEdu</h2>
+  <dl>
+    <div><dt data-en="5 Next.js apps">5 ứng dụng Next.js</dt><dd data-en="Admin, learner, portal, authentication and system admin in one multi-zone monorepo, sharing UI library, hooks and API client.">Quản trị, học viên, cổng thông tin, xác thực và quản trị hệ thống trong một monorepo multi-zone, chung thư viện UI, hooks và API client.</dd></div>
+    <div><dt data-en="NestJS multi-tenant backend">Backend NestJS multi-tenant</dt><dd data-en="Domain-based RBAC, audit log, home-built SSO, OAuth sign-in, real-time over WebSocket. Data in MongoDB and Redis.">Phân quyền RBAC theo nghiệp vụ, audit log, SSO tự xây, đăng nhập OAuth, thời gian thực qua WebSocket. Dữ liệu trên MongoDB và Redis.</dd></div>
+    <div><dt data-en="Standalone exam platform in Go">Nền tảng thi độc lập bằng Go</dt><dd data-en="Microservices on LTI 1.3 and QTI 3.0: autosave over WebSocket, automatic grading, proctoring.">Microservices theo chuẩn LTI 1.3 và QTI 3.0: autosave qua WebSocket, chấm điểm tự động, giám sát thi.</dd></div>
+    <div><dt data-en="Self-run infrastructure">Hạ tầng tự vận hành</dt><dd data-en="Frontend on Vercel, Docker backend on AWS, Cloudflare, GitLab CI/CD with a self-hosted runner, Playwright E2E tests.">Frontend trên Vercel, backend Docker trên AWS, Cloudflare, GitLab CI/CD với runner tự host, kiểm thử E2E bằng Playwright.</dd></div>
+  </dl>
   <ul class="mods">
     <li data-en="Question bank">Ngân hàng câu hỏi</li><li data-en="Exam matrix">Ma trận đề thi</li><li data-en="Online exams">Thi trực tuyến</li><li data-en="Contests">Cuộc thi</li><li data-en="Online code judge">Chấm code online</li><li data-en="Digital certificates">Chứng chỉ số</li><li data-en="Surveys">Khảo sát</li><li>KPI</li><li>SCORM</li>
   </ul>
-</div></section>
+</article></section>
+</div>
 
-<section id="skills" class="skill"><div class="in">
+<section id="skills" data-stop="skills"><div class="sheet">
   <h2 data-en="Skills, and where I used them">Kỹ năng và nơi đã dùng</h2>
-  <p class="note" data-en="A large dot means the technology was part of that project.">Chấm lớn nghĩa là công nghệ đó có trong dự án tương ứng.</p>
+  <p class="lede" data-en="A large dot means the technology was part of that project.">Chấm lớn nghĩa là công nghệ đó có trong dự án tương ứng.</p>
   <div class="cols" id="grid"></div>
   <div class="more">
     <div><h3 data-en="Languages">Ngôn ngữ lập trình</h3><p>TypeScript, JavaScript (ES6+), Go, HTML5, CSS3, SCSS</p></div>
@@ -313,220 +208,17 @@ td i.on{width:22px;height:22px;background:radial-gradient(circle at 34% 28%,#ff9
   </div>
 </div></section>
 
-<section id="contact" class="end"><div class="in">
-  <h2 data-en="Contact">Liên hệ</h2>
-  <p data-en="Email me, see my code on GitHub, or try FoxEdu to see how I build a product end to end.">Gửi email cho tôi, xem code trên GitHub, hoặc dùng thử FoxEdu để thấy cách tôi làm một sản phẩm từ đầu đến cuối.</p>
+<section class="stop end" id="contact" data-stop="contact"><article>
+  <h2 data-en="Next stop: Tech Lead">Chặng tới: Tech Lead</h2>
+  <p data-en="In the next 2–3 years I want to set technical direction, lead a team and build products that stay stable and scale well. If you are building something like that, write to me.">Trong 2–3 năm tới, tôi muốn định hướng kiến trúc kỹ thuật, dẫn dắt đội ngũ và xây dựng sản phẩm ổn định, dễ mở rộng. Nếu bạn đang làm điều tương tự, hãy viết cho tôi.</p>
+  <a class="mail" href="mailto:dclong2504@gmail.com">dclong2504@gmail.com</a>
   <div class="go">
-    <a class="btn full" href="mailto:dclong2504@gmail.com">dclong2504@gmail.com</a>
-    <button class="btn" type="button" id="copy" data-en="Copy email">Sao chép email</button>
-    <a class="btn" href="https://github.com/stop1love1">github.com/stop1love1</a>
-    <a class="btn" href="https://foxedu.io.vn">foxedu.io.vn</a>
+    <button class="btn full" type="button" id="copy" data-en="Copy email">Sao chép email</button>
+    <a class="btn" href="https://github.com/stop1love1" rel="me">github.com/stop1love1</a>
   </div>
   <small>© 2026 Đỗ Cao Long</small>
-</div></section>
+</article></section>
 </main>
-
-<script>
-{
-const $ = s => document.querySelector(s);
-
-// Bảng kỹ năng: 1 = có dùng trong dự án. Thứ tự cột: DCV, LMS, ERP, FoxEdu, CMC
-const cols = [["DCV","2022"],["LMS","2023"],["ERP","2025"],["Fox","2025"],["CMC","2026"]];
-const groups = [
-  ["Frontend","Frontend",[["React, Next.js","11111"],["Vue.js","10000"]]],
-  ["Backend","Backend",[["Node.js, NestJS","11111"],["Go","00110"],["WebSocket","00110"],["Kafka","00001"],["Keycloak","00100"]]],
-  ["Dữ liệu","Data",[["MongoDB","00110"],["PostgreSQL","00001"],["Redis","00111"]]],
-  ["DevOps & Cloud","DevOps & cloud",[["Docker","01111"],["Nginx","01100"],["Coolify, Nixpacks","01100"],["CI/CD","01110"],["Kubernetes","00001"],["AWS","00011"],["GCP","00100"],["Cloudflare","00010"],["Playwright","00010"]]]];
-const grid = en => groups.map(([vi,e,list])=>`<table><thead><tr><th scope="col">${(en?e:vi).replace("&","&amp;")}</th>${cols.map(([a,b])=>`<th scope="col">${a}<br>${b}</th>`).join("")}</tr></thead><tbody>${list.map(([t,u])=>`<tr><th scope="row">${t}</th>${[...u].map(c=>`<td><i class="${c==="1"?"on":""}"></i><span class="sr">${c==="1"?(en?"yes":"có"):"–"}</span></td>`).join("")}</tr>`).join("")}</tbody></table>`).join("");
-
-// Song ngữ: tiếng Việt nằm trong HTML, tiếng Anh trong data-en
-const tr = document.querySelectorAll("[data-en]");
-tr.forEach(e => e.dataset.vi = e.textContent);
-const show = l => {
-  const en = l === "en";
-  document.documentElement.lang = l;
-  tr.forEach(e => e.textContent = e.dataset[l]);
-  $("#grid").innerHTML = grid(en);
-  $("#lang").textContent = en ? "Tiếng Việt" : "English";
-  $("#lang").lang = en ? "vi" : "en";
-};
-let lang = "vi";
-try { if (localStorage.getItem("lang") === "en") lang = "en"; } catch {}
-show(lang);
-$("#lang").onclick = () => {
-  lang = lang === "vi" ? "en" : "vi";
-  show(lang);
-  try { localStorage.setItem("lang", lang); } catch {}
-};
-
-$("#copy").onclick = async e => {
-  const b = e.currentTarget, en = lang === "en";
-  try { await navigator.clipboard.writeText("dclong2504@gmail.com"); b.textContent = en ? "Copied" : "Đã sao chép"; }
-  catch { b.textContent = en ? "Select the address to copy" : "Hãy chọn địa chỉ để sao chép"; }
-  setTimeout(() => b.textContent = b.dataset[lang], 2000);
-};
-
-// Đánh dấu mục đang xem trên thanh điều hướng
-const links = [...document.querySelectorAll(".top nav a")];
-const spy = new IntersectionObserver(es => es.forEach(e => {
-  const a = links.find(l => l.hash === "#" + e.target.id);
-  a.classList.toggle("now", e.isIntersecting);
-}), {rootMargin: "-45% 0px -54% 0px"});
-links.forEach(a => spy.observe($(a.hash)));
-
-// Sơ đồ FoxEdu nghiêng theo chuột
-const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
-const map = $("#map");
-if (!calm) {
-  $("#foxedu").addEventListener("pointermove", e => {
-    if (e.pointerType !== "mouse") return;
-    const b = map.getBoundingClientRect();
-    map.style.setProperty("--ry", ((e.clientX - b.left) / b.width - .5) * 12 + "deg");
-    map.style.setProperty("--rx", -Math.max(-1, Math.min(1, (e.clientY - b.top) / b.height - .5)) * 10 + "deg");
-  });
-  $("#foxedu").addEventListener("pointerleave", () => { map.style.removeProperty("--rx"); map.style.removeProperty("--ry"); });
-}
-
-// Mô hình 3D đầu trang. Không có WebGL hoặc không tải được thư viện thì giữ ảnh tĩnh stack.webp
-let picked = -1;
-const btns = [...document.querySelectorAll("#tiers button")];
-let wake = () => {};
-const pick = i => { picked = picked === i ? -1 : i; btns.forEach((b, k) => b.setAttribute("aria-pressed", k === picked)); wake(); };
-btns.forEach((b, i) => b.onclick = () => pick(i));
-
-const build = () => {
-  const T = THREE, box = $("#scene");
-  const gl = new T.WebGLRenderer({antialias: true, alpha: true});
-  gl.setPixelRatio(Math.min(devicePixelRatio, 2));
-  gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap;
-  gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = .95;
-  const scene = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, 1, 80), root = new T.Group();
-  scene.add(root);
-
-  // Ánh sáng: phòng chụp với hai hộp đèn, cộng một đèn chính đổ bóng
-  const room = new T.Scene(); room.background = new T.Color("#8d8088");
-  [[0,9,0,14,1,14,5],[-9,3,4,1,8,8,6],[8,2,9,6,6,1,3]].forEach(([x,y,z,w,h,d,k]) => {
-    const m = new T.Mesh(new T.BoxGeometry(w,h,d), new T.MeshBasicMaterial({color: new T.Color(k,k,k)})); m.position.set(x,y,z); room.add(m); });
-  scene.environment = new T.PMREMGenerator(gl).fromScene(room, .04).texture;
-  const sun = new T.DirectionalLight("#fff4ee", 2.4); sun.position.set(-6, 15, 7); sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 5; sun.shadow.bias = -.0004; sun.shadow.normalBias = .03;
-  Object.assign(sun.shadow.camera, {left:-8, right:8, top:9, bottom:-9, near:1, far:36}); scene.add(sun);
-
-  const mat = (color, roughness = .38, metalness = .05) => new T.MeshStandardMaterial({color, roughness, metalness, envMapIntensity: .4});
-  const slab = (w, d, h, rad, m) => {
-    const s = new T.Shape(), x = w/2, y = d/2, b = Math.min(.05, h/4);
-    s.moveTo(-x+rad,-y); s.lineTo(x-rad,-y); s.absarc(x-rad,-y+rad,rad,-Math.PI/2,0); s.lineTo(x,y-rad); s.absarc(x-rad,y-rad,rad,0,Math.PI/2);
-    s.lineTo(-x+rad,y); s.absarc(-x+rad,y-rad,rad,Math.PI/2,Math.PI); s.lineTo(-x,-y+rad); s.absarc(-x+rad,-y+rad,rad,Math.PI,Math.PI*1.5);
-    const g = new T.ExtrudeGeometry(s, {depth: h-2*b, bevelSize: b, bevelThickness: b, bevelOffset: -b, bevelSegments: 4, curveSegments: 10});
-    g.rotateX(-Math.PI/2); g.translate(0, b, 0);
-    const o = new T.Mesh(g, m); o.castShadow = o.receiveShadow = true; return o;
-  };
-  const paint = (w, h, draw, lit) => {
-    const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h);
-    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
-    return lit ? new T.MeshBasicMaterial({map: t, transparent: true, toneMapped: false}) : new T.MeshStandardMaterial({map: t, transparent: true, roughness: .5, envMapIntensity: .4});
-  };
-  const word = (t, w, h, color) => { // chữ in trên mặt phẳng nằm
-    const o = new T.Mesh(new T.PlaneGeometry(w, h), paint(512, 512*h/w, (c, W, H) => {
-      let z = H*.8; do c.font = `800 ${z--}px "Saira Condensed",sans-serif`; while (c.measureText(t).width > W*.94);
-      c.fillStyle = color; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(t, W/2, H/2); }, true));
-    o.rotation.x = -Math.PI/2; return o; };
-  const at = (o, x, y, z) => (o.position.set(x, y, z), o);
-
-  const W = 6.4, D = 4.4, H = .26, gap = 2.05, tiers = [];
-  const tier = (i, m) => { const g = new T.Group(); g.add(slab(W, D, H, .42, m)); g.userData = {i, y: (3-i)*gap}; g.position.y = g.userData.y; root.add(g); tiers.push(g); return g; };
-  const white = mat("#ffffff"), rose = mat("#c4114b"), pen = mat("#1a33c4"), dark = mat("#2a2430"), dark2 = mat("#463c4e", .45);
-
-  // 1. Ứng dụng: cửa sổ web, điện thoại, trình soạn code
-  const a = tier(0, white);
-  const rr = (c, x, y, w, h, r, f) => { c.fillStyle = f; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); };
-  const screen = (w, h, body, draw) => {
-    const g = new T.Group(), s = slab(w, h, .13, .13, body); s.rotation.x = Math.PI/2; g.add(s);
-    const f = new T.Mesh(new T.PlaneGeometry(w-.14, h-.14), paint(Math.round((w-.14)*280), Math.round((h-.14)*280), draw, true)); f.position.z = .137; g.add(f); return g; };
-  const web = screen(3.1, 2.05, dark, (c, w, h) => {
-    rr(c,0,0,w,h,26,"#fff"); rr(c,0,0,w*.2,h,[26,0,0,26],"#211c24");
-    rr(c,24,28,60,60,16,"#d3205a"); for (let i=0;i<5;i++) rr(c,24,124+i*62,i==1?122:96,22,11,i==1?"#fff":"#6d6076");
-    const x = w*.2+34; rr(c,x,32,230,30,15,"#211c24"); rr(c,w-150,28,116,40,20,"#2743d8");
-    ["#fdeaf0","#e6eafd","#f1eef3"].forEach((f,i)=>{ const q=(w-x-34-40)/3, X=x+i*(q+20); rr(c,X,94,q,112,18,f); rr(c,X+18,114,q*.45,16,8,"#8a7d92"); rr(c,X+18,148,q*.62,34,12,["#d3205a","#2743d8","#211c24"][i]); });
-    rr(c,x,230,w-x-34,h-262,18,"#f7f4f8");
-    [.35,.5,.42,.66,.58,.8,.94].forEach((v,i)=>{ const q=(w-x-34-60)/7, bh=(h-330)*v; rr(c,x+34+i*q,h-52-bh,q*.56,bh,8,i==6?"#d3205a":"#f0a6bd"); }); });
-  web.rotation.x = -.22; a.add(at(web, -.35, 1.27, -.75));
-  const code = screen(1.75, 1.2, dark, (c, w, h) => {
-    rr(c,0,0,w,h,24,"#211c24"); ["#ff5d8f","#ffc4d5","#7f94ff"].forEach((f,i)=>rr(c,24+i*28,22,16,16,8,f));
-    [[0,.3,"#ff86aa"],[1,.52,"#fff"],[2,.4,"#8fa1ff"],[2,.56,"#fff"],[1,.3,"#ff86aa"],[0,.16,"#fff"]].forEach(([d,l,f],i)=>rr(c,28+d*34,64+i*38,w*l,16,8,f)); });
-  code.rotation.x = -.35; code.rotation.y = .12; a.add(at(code, -1.95, .8, 1.1));
-  const phone = screen(.92, 1.75, dark, (c, w, h) => {
-    rr(c,0,0,w,h,34,"#d3205a"); rr(c,w*.34,16,w*.32,14,7,"#211c24"); rr(c,24,60,w*.6,24,12,"#fff");
-    for (let i=0;i<4;i++) { rr(c,18,112+i*82,w-36,68,18,"#fff"); rr(c,32,130+i*82,32,32,16,i==1?"#2743d8":"#f0a6bd"); rr(c,78,138+i*82,w-126,16,8,"#8a7d92"); } });
-  phone.rotation.x = -.25; phone.rotation.y = -.18; a.add(at(phone, 2.25, 1.08, .75));
-
-  // 2. Dịch vụ
-  const b = tier(1, pen);
-  [["NestJS",-1.55,-.95,2.7],["Go",1.55,-.95,2.7],["WebSocket",-1.55,.95,2.7],["Keycloak",1.55,.95,2.7]].forEach(([t,x,z,w],i) => {
-    b.add(at(slab(w, 1.5, .34, .22, white), x, H, z)); b.add(at(word(t, w-.4, .95, i%2?"#2743d8":"#d3205a"), x, H+.346, z)); });
-
-  // 3. Dữ liệu
-  const d = tier(2, white);
-  [["MongoDB",-2.25,rose],["PostgreSQL",-.75,pen],["Redis",.75,rose],["Kafka",2.25,dark2]].forEach(([t,x,m]) => {
-    for (let k=0;k<3;k++) { const o = new T.Mesh(new T.CylinderGeometry(.6,.6,.32,48), m); o.castShadow = o.receiveShadow = true; d.add(at(o, x, H+.18+k*.36, .35)); }
-    d.add(at(word(t, 1.42, .6, "#211c24"), x, H+.012, 1.55)); });
-
-  // 4. Hạ tầng
-  const e = tier(3, dark);
-  [["Docker",-1.55,-.95,rose],["Kubernetes",1.55,-.95,pen],["AWS",-1.55,.95,dark2],["GCP",1.55,.95,dark2]].forEach(([t,x,z,m]) => {
-    e.add(at(slab(2.7, 1.5, .55, .12, m), x, H, z)); e.add(at(word(t, 2.3, .95, "#fff"), x, H+.556, z)); });
-
-  // Dữ liệu chạy giữa các tầng
-  const rail = new T.MeshBasicMaterial({color: "#ffffff", transparent: true, opacity: .5}), beads = [];
-  [[-2.85,1.85],[2.85,1.85],[2.85,-1.85]].forEach(([x,z],i) => {
-    root.add(at(new T.Mesh(new T.CylinderGeometry(.018,.018,gap*3,8), rail), x, gap*1.5+.1, z));
-    for (let k=0;k<2;k++) { const o = new T.Mesh(new T.SphereGeometry(.085,20,14), new T.MeshBasicMaterial({color:"#fff"})); o.userData = {o: i*.31+k*.5, dir: i%2?1:-1}; beads.push(at(o,x,0,z)); root.add(o); } });
-
-  const floor = new T.Mesh(new T.PlaneGeometry(40,40), new T.ShadowMaterial({color:"#4a0620", opacity:.42})); floor.rotation.x = -Math.PI/2; floor.position.y = -.75; floor.receiveShadow = true; scene.add(floor);
-
-  // Tương tác: rê chuột hoặc kéo để xoay, bấm vào một tầng để kéo tầng đó ra
-  let yaw = 0, pitch = 0, drag = null, turn = 0, seen = true, last = 0, moved = 0;
-  const base = -.62;
-  box.addEventListener("pointerdown", v => { drag = {x: v.clientX, t: turn}; moved = 0; box.setPointerCapture(v.pointerId); });
-  box.addEventListener("pointermove", v => {
-    const r = box.getBoundingClientRect();
-    if (drag) { moved = Math.max(moved, Math.abs(v.clientX - drag.x)); turn = Math.max(-1, Math.min(1, drag.t + (v.clientX - drag.x) * .006)); }
-    else if (v.pointerType === "mouse" && !calm) { yaw = ((v.clientX - r.left) / r.width - .5) * .4; pitch = ((v.clientY - r.top) / r.height - .5) * .12; }
-    wake(); });
-  box.addEventListener("pointerleave", () => { yaw = pitch = 0; wake(); });
-  box.addEventListener("pointercancel", () => drag = null);
-  box.addEventListener("pointerup", v => {
-    drag = null; if (moved > 6) return;
-    const r = box.getBoundingClientRect(), ray = new T.Raycaster();
-    ray.setFromCamera(new T.Vector2((v.clientX-r.left)/r.width*2-1, 1-(v.clientY-r.top)/r.height*2), cam);
-    const hit = ray.intersectObjects(tiers, true)[0]; if (!hit) return;
-    let o = hit.object; while (o.userData.i === undefined) o = o.parent; pick(o.userData.i); });
-
-  const size = () => { const w = box.clientWidth, h = box.clientHeight; gl.setSize(w, h, false); cam.aspect = w/h;
-    const far = Math.max(27.5, 24.5/cam.aspect); cam.position.set(0, 3.4+far*.47, far*.88); cam.lookAt(0, 3.85, 0); cam.updateProjectionMatrix(); wake(); };
-  const draw = (now, snap) => {
-    const dt = Math.min(.05, (now-last)/1000 || .016), k = snap ? 1 : 1-Math.exp(-dt*7), t = calm ? 0 : now/1000; last = now;
-    root.rotation.y += (base + yaw + turn - root.rotation.y)*k; root.rotation.x += (pitch - root.rotation.x)*k;
-    tiers.forEach((g, i) => {
-      const s = picked < 0 ? 0 : i === picked ? 0 : i < picked ? .3 : -.3, on = i === picked;
-      g.position.y += (g.userData.y + s + Math.sin(t*.9 + i*.8)*.05 - g.position.y)*k;
-      g.position.z += ((on ? 1.9 : 0) - g.position.z)*k; });
-    beads.forEach(o => { let p = (t*.13 + o.userData.o) % 1; if (o.userData.dir < 0) p = 1-p; o.position.y = .1 + p*gap*3; });
-    gl.render(scene, cam); };
-  let raf = 0;
-  const loop = n => { raf = 0; if (!seen) return; draw(n, false); if (!calm) raf = requestAnimationFrame(loop); };
-  wake = () => { if (calm) draw(0, true); else if (!raf && seen) raf = requestAnimationFrame(loop); };
-  box.append(gl.domElement); gl.domElement.setAttribute("aria-hidden", "true");
-  size(); draw(performance.now(), true); box.classList.add("live");
-  const ro = new ResizeObserver(size); ro.observe(box);
-  const io = new IntersectionObserver(([v]) => { seen = v.isIntersecting; wake(); }); io.observe(box);
-};
-const lib = document.createElement("script");
-lib.src = "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js";
-lib.integrity = "sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O"; lib.crossOrigin = "anonymous";
-lib.onload = async () => { try { await Promise.all([document.fonts.load('800 40px "Saira Condensed"')]); } catch {} try { build(); } catch (err) { console.warn("3D:", err); $("#scene canvas")?.remove(); } };
-document.head.append(lib);
-}
-</script>
+<script src="app.js"></script>
 </body>
 </html>

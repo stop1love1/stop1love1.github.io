@@ -1,0 +1,91 @@
+:root{color-scheme:dark;--c1:#ef4f84;--c2:#9c0d40;--gx:74%;--rose:#d3205a;--pen:#2743d8;--night:#211c24;--line:#ffffff2e}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;background:#9c0d40}
+body{margin:0;color:#fff;font:17px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Geologica,"Be Vietnam Pro",sans-serif;font-weight:700;line-height:1.1;letter-spacing:-.035em;margin:0;text-wrap:balance}
+h2,h3{font-size:clamp(34px,4.4vw,58px)}
+p{margin:0}ul,ol,dl,dd{margin:0;padding:0;list-style:none}a{color:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;z-index:20;background:#fff;color:#211c24;padding:12px 18px;border-radius:12px}
+
+/* bầu trời và thế giới 3D nằm cố định phía sau chữ */
+#sky{position:fixed;inset:0;height:100lvh;z-index:-1;background:radial-gradient(circle at var(--gx) var(--gy,42%),var(--c1),var(--c2) 72%)}
+#sky canvas{position:absolute;inset:0;width:100%;height:100%}
+
+.top{position:sticky;top:12px;z-index:10;width:min(1000px,100% - 32px);margin:12px auto -76px;min-height:64px;display:flex;align-items:center;gap:4px;padding:8px 8px 8px 20px;border-radius:32px;background:#211c24;box-shadow:inset 0 1px 0 #ffffff2b,0 14px 34px -14px #210816cc}
+.top .me{display:flex;align-items:center;gap:10px;margin-right:auto;font:700 17px Geologica,sans-serif;text-decoration:none;white-space:nowrap;min-height:44px}
+.top .me img{width:30px;height:30px;border-radius:9px}
+.top nav{display:flex;gap:2px}
+.top nav a{text-decoration:none;font-weight:600;font-size:15px;padding:11px 14px;border-radius:22px;white-space:nowrap;transition:background .2s}
+.top nav a:hover{background:#ffffff1f}.top nav a.now{background:#fff;color:#211c24}
+.top button{font:600 14px "Be Vietnam Pro",sans-serif;min-height:46px;min-width:46px;padding:0 16px;border:0;border-radius:24px;background:var(--rose);color:#fff;cursor:pointer}
+.top button:hover{background:#b0124a}
+
+/* mỗi chặng là một màn hình, chữ nằm một bên, vật thể 3D bên kia */
+.stop{min-height:128svh;display:flex;align-items:center;padding:110px max(5vw,20px) 60px}
+.stop article{width:min(43vw,620px);display:grid;gap:16px}
+.stop.right{justify-content:flex-end}
+.hero{min-height:calc(100svh - 12px);position:relative}
+.hero h1{font-size:clamp(46px,6.9vw,104px);letter-spacing:-.05em;line-height:1.04}
+.role{font:500 clamp(19px,2vw,26px)/1.3 Geologica,sans-serif}
+.poster{position:absolute;right:0;top:-12px;width:50vw;height:100svh;object-fit:contain;z-index:-1;transition:opacity .4s}
+.live .poster{opacity:0}
+.huge{font-size:clamp(60px,10vw,150px);letter-spacing:-.06em;line-height:.95}
+.when{font:600 17px/1.4 Geologica,sans-serif;color:#ffe0ea}
+#experience h3{font-size:clamp(28px,2.7vw,40px)}#experience .stop article{gap:13px}
+header .who{margin-top:8px;color:#ffeef3}
+.sum{font-weight:600}
+.dots li{position:relative;padding-left:22px;margin-bottom:9px;font-size:16px}
+.dots li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:8px;border-radius:3px;background:#fff;transform:rotate(45deg)}
+.use{display:grid;gap:12px}.use li{padding-left:16px;border-left:3px solid #ff9dbb}
+.chips,.mods{display:flex;flex-wrap:wrap;gap:6px}
+.chips li{font-size:13px;font-weight:600;padding:4px 11px;border-radius:14px;background:#0000003d}
+.mods{gap:8px}.mods li{font:600 15px/1.3 Geologica,sans-serif;padding:9px 14px;border-radius:20px;background:#ffffff1f;box-shadow:inset 0 1px 0 #ffffff40}
+dl{display:grid;gap:14px}dt{font:700 19px/1.3 Geologica,sans-serif}dd{font-size:16px;color:#f3e8ee}
+.gate{display:flex;flex-wrap:wrap;gap:6px 0;counter-reset:g;font-weight:600;font-size:14px}
+.gate li:not(:last-child)::after{content:"→";margin-inline:8px;opacity:.7}
+.years{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.years a{display:block;text-decoration:none;font-size:14px;font-weight:600;padding:14px;border-radius:18px;background:#ffffff1f;box-shadow:inset 0 1px 0 #ffffff40;transition:transform .2s,background .2s}
+.years a:hover{transform:translateY(-4px);background:#ffffff33}.years b{display:block;font:700 23px/1.2 Geologica,sans-serif}
+
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+.btn{display:inline-flex;justify-self:start;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border-radius:25px;border:1.5px solid #ffffff99;font:600 16px "Be Vietnam Pro",sans-serif;text-decoration:none;background:none;color:inherit;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.btn.full{background:#fff;color:#211c24;border-color:#fff}
+.btn:hover{transform:translateY(-3px);box-shadow:0 12px 24px -10px #210816cc}.btn:active{transform:none;box-shadow:none}
+
+#skills{padding:14svh max(3vw,10px)}
+.sheet{max-width:1240px;margin:auto;background:#211c24;border-radius:clamp(24px,3vw,40px);padding:clamp(28px,4vw,60px) clamp(14px,3.4vw,48px);box-shadow:inset 0 1px 0 #ffffff33,0 50px 90px -40px #000}
+.lede{color:#d5c5ce;margin-top:12px}
+.cols{columns:2;column-gap:48px;margin-top:32px}
+.group{break-inside:avoid;padding-bottom:26px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th{text-align:left;font-weight:500;padding:8px 8px 8px 0}
+thead th{font-weight:600;font-size:13px;line-height:1.35;text-align:center;padding-inline:0;color:#cbb6c0;width:44px}
+thead th:first-child{text-align:left;width:auto;font:700 21px Geologica,sans-serif;color:#fff}
+tbody tr{border-top:1px solid var(--line)}tbody tr:hover th{color:#ff9dbb}
+td{text-align:center;padding:0;width:44px}
+td i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#ffffff3d;vertical-align:middle}
+td i.on{width:20px;height:20px;background:radial-gradient(circle at 34% 28%,#ffb3ca,#e63a72 48%,#9c0d40);box-shadow:0 4px 6px -2px #000a}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 40px;border-top:1px solid var(--line);padding-top:26px}
+.more h3{font-size:21px;letter-spacing:-.02em}.more p{color:#d5c5ce;margin-top:6px;font-size:16px}
+
+.end{min-height:100svh}.end h2{font-size:clamp(40px,5.6vw,80px)}
+.mail{justify-self:start;font:700 clamp(23px,3.5vw,46px)/1.2 Geologica,sans-serif;letter-spacing:-.04em;text-decoration-thickness:3px;text-underline-offset:.16em}
+.end small{margin-top:28px;font-size:14px}
+
+@media(max-width:860px){
+  .top{min-height:60px}
+  .top nav{position:fixed;inset:auto 12px max(12px,env(safe-area-inset-bottom,0px));justify-content:space-between;background:#211c24;border-radius:26px;padding:4px;box-shadow:0 14px 34px -10px #210816cc}
+  .top nav a{font-size:14px;padding:12px clamp(6px,2.4vw,18px)}
+  /* vật thể 3D ở nửa trên, chữ là thẻ trượt lên từ dưới */
+  .stop,.stop.right{min-height:0;display:block;padding:57svh 12px 12svh}
+  .stop article{width:auto;max-width:620px;margin:auto;padding:26px 22px;border-radius:28px;background:#211c24f2;box-shadow:inset 0 1px 0 #ffffff33,0 30px 50px -24px #000}
+  .hero{padding:96px 12px 0!important;min-height:118svh!important}
+  .hero article{background:none;box-shadow:none;padding:10px 10px}
+  .poster{position:static;display:block;width:100%;height:auto;max-width:380px;margin:auto}
+  .end{padding-bottom:110px!important}
+  #skills{padding:30svh 8px 20svh}
+  .cols{columns:1}.more{grid-template-columns:minmax(0,1fr)}
+  .years{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}

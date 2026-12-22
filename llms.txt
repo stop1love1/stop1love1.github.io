@@ -1,0 +1,16 @@
+# Do Cao Long (Đỗ Cao Long)
+
+> Full-stack developer in Hanoi, Vietnam. Nearly 5 years of experience, over 3 of them in education software: LMS, school ERP, real-time online exams, online code judging. Main stack: Next.js, NestJS, TypeScript, Go, MongoDB.
+
+## Pages
+- [Portfolio (Vietnamese)](https://stop1love1.github.io/)
+- [Portfolio (English)](https://stop1love1.github.io/en/)
+
+## Projects
+- [FoxEdu](https://foxedu.io.vn): multi-tenant LMS, built and operated solo since 07/2025
+- [Claude Bridge](https://github.com/stop1love1/claude-bridge): dashboard that dispatches Claude agents across several repos and verifies their work
+- [Plugo](https://github.com/stop1love1/plugo): self-hosted AI chat widget for any website
+
+## Contact
+- Email: dclong2504@gmail.com
+- [GitHub](https://github.com/stop1love1)
