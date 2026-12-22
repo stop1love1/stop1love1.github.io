@@ -5,6 +5,8 @@
 ## Pages
 - [Portfolio (Vietnamese)](https://stop1love1.github.io/)
 - [Portfolio (English)](https://stop1love1.github.io/en/)
+- [CV in English (PDF)](https://stop1love1.github.io/Do-Cao-Long-CV-EN.pdf)
+- [CV in Vietnamese (PDF)](https://stop1love1.github.io/Do-Cao-Long-CV.pdf)
 
 ## Projects
 - [FoxEdu](https://foxedu.io.vn): multi-tenant LMS, built and operated solo since 07/2025

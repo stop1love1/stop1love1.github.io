@@ -10,6 +10,7 @@ const show = l => {
   const en = l === "en";
   document.documentElement.lang = l;
   tr.forEach(e => e.textContent = e.dataset[l]);
+  $("#cv").setAttribute("href", $("#cv").getAttribute("href").replace(/CV(-EN)?\.pdf/, en ? "CV-EN.pdf" : "CV.pdf"));
   $("#lang").textContent = en ? "VI" : "EN";
   $("#lang").setAttribute("aria-label", en ? "VI: Chuyển sang tiếng Việt" : "EN: Switch to English");
 };
