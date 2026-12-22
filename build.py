@@ -27,7 +27,7 @@ for k, v in {"description": DESC, "og:description": DESC, "og:title": TITLE, "og
              "og:url": SITE + "en/", "og:image:alt": ALT, "author": "Do Cao Long"}.items():
     meta(k, v)
 s = s.replace('Do-Cao-Long-CV.pdf', 'Do-Cao-Long-CV-EN.pdf')
-s = re.sub(r'(href|src)="(?=[\w-]+\.(?:css|js|svg|ico|png|webp|webmanifest|pdf)")', r'\1="../', s)
+s = re.sub(r'(href|src)="(?=(?:fonts/)?[\w-]+\.(?:css|js|svg|ico|png|webp|webmanifest|pdf|woff2)")', r'\1="../', s)
 
 (root / "en").mkdir(exist_ok=True)
 (root / "en/index.html").write_text(s, encoding="utf-8")

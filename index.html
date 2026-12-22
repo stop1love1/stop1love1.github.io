@@ -28,9 +28,10 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Geologica:wght@500;600;700&display=swap">
+<link rel="preload" href="fonts/geologica-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/geologica-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/bevietnam-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/bevietnam-400-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"ProfilePage","url":"https://stop1love1.github.io/","inLanguage":["vi","en"],"mainEntity":{"@type":"Person","@id":"https://stop1love1.github.io/#me","name":"Đỗ Cao Long","alternateName":["Do Cao Long","stop1love1"],"url":"https://stop1love1.github.io/","image":"https://stop1love1.github.io/og.png","email":"mailto:dclong2504@gmail.com","jobTitle":"Full-stack developer","worksFor":{"@type":"Organization","name":"CMC Global"},"address":{"@type":"PostalAddress","addressLocality":"Hà Nội","addressCountry":"VN"},"knowsLanguage":["vi","en"],"knowsAbout":["Next.js","React","NestJS","Node.js","TypeScript","Go","MongoDB","PostgreSQL","Redis","Kafka","Docker","Kubernetes","Keycloak","WebSocket","CI/CD","AWS","Micro-frontend","Learning management system","EdTech","AI agents"],"sameAs":["https://github.com/stop1love1"]}}
@@ -45,9 +46,10 @@
     <a href="#experience" data-en="Experience">Kinh nghiệm</a>
     <a href="#projects" data-en="Projects">Dự án</a>
     <a href="#contact" data-en="Contact">Liên hệ</a>
+    <i id="mark" aria-hidden="true"></i>
   </nav>
   <button id="lang" type="button" aria-label="EN: Switch to English">EN</button>
-</div></header>
+</div><i id="read" aria-hidden="true"></i></header>
 
 <main id="main">
 <section class="hero" id="top"><div class="in">
@@ -72,15 +74,16 @@
 <section><div class="in">
   <h2 data-en="Highlights">Điểm nổi bật</h2>
   <div class="strong">
-    <div><h3 data-en="Education domain knowledge">Am hiểu nghiệp vụ giáo dục</h3><p data-en="Over 3 years on LMS, school ERP and online exams, with a working knowledge of training and academic administration.">Hơn 3 năm làm LMS, ERP trường học và thi trực tuyến; nắm rõ nghiệp vụ đào tạo và quản lý học vụ.</p></div>
-    <div><h3 data-en="End-to-end ownership">Làm chủ toàn bộ sản phẩm</h3><p data-en="Involved from requirements analysis with BAs, through frontend and backend development, to deployment, monitoring and incident handling in production.">Tham gia từ phân tích yêu cầu cùng BA, phát triển frontend và backend, đến triển khai, giám sát và xử lý sự cố trên production.</p></div>
-    <div><h3 data-en="Team leadership">Dẫn dắt đội ngũ</h3><p data-en="Team Leader of 8 people from 06/2025 to 08/2026: ran the development process and trained new members.">Team Leader nhóm 8 người từ 06/2025 đến 08/2026: quản lý quy trình phát triển và đào tạo thành viên mới.</p></div>
-    <div><h3 data-en="AI in daily engineering">Ứng dụng AI vào công việc</h3><p data-en="Uses Claude, Cursor and Codex to refactor code towards SOLID, and has built two AI tools with public source code.">Dùng Claude, Cursor và Codex để tái cấu trúc mã nguồn theo SOLID; tự phát triển hai công cụ AI có mã nguồn công khai.</p></div>
+    <div><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5 12 5l10 4.5L12 14z"/><path d="M6 11.5V17c3.5 2.6 8.500 2.600 12 0v-5.500M22 9.500V15"/></svg><h3 data-en="Education domain knowledge">Am hiểu nghiệp vụ giáo dục</h3><p data-en="Over 3 years on LMS, school ERP and online exams, with a working knowledge of training and academic administration.">Hơn 3 năm làm LMS, ERP trường học và thi trực tuyến; nắm rõ nghiệp vụ đào tạo và quản lý học vụ.</p></div>
+    <div><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5zM3 12.500l9 5 9-5M3 17l9 5 9-5"/></svg><h3 data-en="End-to-end ownership">Làm chủ toàn bộ sản phẩm</h3><p data-en="Involved from requirements analysis with BAs, through frontend and backend development, to deployment, monitoring and incident handling in production.">Tham gia từ phân tích yêu cầu cùng BA, phát triển frontend và backend, đến triển khai, giám sát và xử lý sự cố trên production.</p></div>
+    <div><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.500c2.200.8 3.500 2.700 3.500 5.500"/></svg><h3 data-en="Team leadership">Dẫn dắt đội ngũ</h3><p data-en="Team Leader of 8 people from 06/2025 to 08/2026: ran the development process and trained new members.">Team Leader nhóm 8 người từ 06/2025 đến 08/2026: quản lý quy trình phát triển và đào tạo thành viên mới.</p></div>
+    <div><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4c.8 4.600 2.400 6.200 7 7-4.600.8-6.200 2.400-7 7-.8-4.600-2.400-6.200-7-7 4.600-.8 6.200-2.400 7-7zM19 3v4M21 5h-4M19 17v4M21 19h-4"/></svg><h3 data-en="AI in daily engineering">Ứng dụng AI vào công việc</h3><p data-en="Uses Claude, Cursor and Codex to refactor code towards SOLID, and has built two AI tools with public source code.">Dùng Claude, Cursor và Codex để tái cấu trúc mã nguồn theo SOLID; tự phát triển hai công cụ AI có mã nguồn công khai.</p></div>
   </div>
 </div></section>
 
 <section class="tint" id="experience"><div class="in">
   <h2 data-en="Work experience">Kinh nghiệm làm việc</h2>
+  <div class="jobs">
   <article class="job" id="cmc">
     <p class="when" data-en="08/2026 – present">08/2026 – hiện tại</p>
     <div>
@@ -144,6 +147,7 @@
     <ul class="tags"><li>React</li><li>Vue.js</li><li>NestJS</li><li>JavaScript</li><li>HTML5</li><li>SCSS</li></ul>
     </div>
   </article>
+  </div>
 </div></section>
 
 <section id="projects"><div class="in">
