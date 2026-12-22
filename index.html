@@ -72,8 +72,10 @@
 </section>
 
 <section class="stop" id="lab" data-stop="lab"><article>
-  <h2 data-en="Online exam system">Hệ thống thi trực tuyến</h2>
-  <p class="who" data-en="An interactive simulation combining technologies used in past projects. All figures are simulated.">Mô phỏng tương tác, kết hợp các công nghệ đã dùng trong dự án. Số liệu do mô phỏng tạo ra.</p>
+  <h2 data-en="System simulator">Mô phỏng hệ thống</h2>
+  <div id="tabs"><button type="button" data-sim="exam" aria-pressed="true" data-en="Online exams">Thi trực tuyến</button><button type="button" data-sim="code" aria-pressed="false" data-en="Code judge">Chấm code</button><button type="button" data-sim="sso" aria-pressed="false" data-en="Single sign-on">Đăng nhập SSO</button><button type="button" data-sim="live" aria-pressed="false" data-en="Real time">Thời gian thực</button><button type="button" data-sim="cicd" aria-pressed="false" data-en="CI/CD">CI/CD</button><button type="button" data-sim="cdn" aria-pressed="false" data-en="CDN and cache">CDN và cache</button><button type="button" data-sim="mfe" aria-pressed="false" data-en="Micro-frontend">Micro-frontend</button><button type="button" data-sim="ai" aria-pressed="false" data-en="AI agents">AI agent</button></div>
+  <p class="who" id="used">Đã dùng tại: ERP giáo dục, FoxEdu, CMC Global. Số liệu mô phỏng.</p>
+  <div id="exam-ui">
   <fieldset class="load"><legend data-en="Students">Số thí sinh</legend>
     <label><input type="radio" name="load" value="500" checked><span>500</span></label>
     <label><input type="radio" name="load" value="3000"><span data-en="3,000">3.000</span></label>
@@ -84,12 +86,14 @@
     <button class="btn" type="button" id="kill-pod" data-en="Stop a pod">Tắt một pod</button>
     <button class="btn" type="button" id="kill-db" data-en="Stop primary DB">Tắt database chính</button>
   </div>
+  </div>
+  <div class="go" id="acts"></div>
   <p id="say" aria-live="polite" data-en="The system is stable. Try adding students or stopping a pod.">Hệ thống đang chạy ổn định. Hãy thử tăng số thí sinh hoặc tắt một pod.</p>
   <dl class="meters">
-    <div><dt data-en="Requests/s">Yêu cầu/giây</dt><dd id="m-rps">50</dd></div>
-    <div><dt data-en="Latency">Độ trễ</dt><dd id="m-ms">40 ms</dd></div>
-    <div><dt data-en="Pods running">Pod đang chạy</dt><dd id="m-pod">2/2</dd></div>
-    <div><dt data-en="Awaiting grading">Bài chờ chấm</dt><dd id="m-wait">0</dd></div>
+    <div><dt>Yêu cầu/giây</dt><dd>50</dd></div>
+    <div><dt>Độ trễ</dt><dd>40 ms</dd></div>
+    <div><dt>Pod đang chạy</dt><dd>2/2</dd></div>
+    <div><dt>Bài chờ chấm</dt><dd>0</dd></div>
   </dl>
 </article></section>
 
@@ -208,32 +212,32 @@
 <div id="skills">
 <section class="stop" data-stop="skillA"><article>
   <h2 data-en="Frontend and backend">Kỹ năng Frontend và Backend</h2>
-  <p data-en="TypeScript, JavaScript (ES6+), HTML5, CSS3, SCSS. Microservice and RESTful API design following Clean Architecture and SOLID.">TypeScript, JavaScript (ES6+), HTML5, CSS3, SCSS. Thiết kế microservice và RESTful API theo Clean Architecture và SOLID.</p>
+  <p data-en="TypeScript, JavaScript (ES6+), HTML5, CSS3, SCSS. Microservices and RESTful APIs following Clean Architecture and SOLID. Select a technology to see it simulated.">TypeScript, JavaScript (ES6+), HTML5, CSS3, SCSS. Microservice và RESTful API theo Clean Architecture và SOLID. Chọn một công nghệ để xem mô phỏng.</p>
   <dl class="used">
-    <div><dt>React, Next.js</dt><dd data-en="All 5 projects">Cả 5 dự án</dd></div>
+    <div><dt><a href="#lab" data-sim="mfe">React, Next.js</a></dt><dd data-en="All 5 projects">Cả 5 dự án</dd></div>
     <div><dt>Vue.js</dt><dd>DCV</dd></div>
-    <div><dt>Playwright</dt><dd>FoxEdu</dd></div>
-    <div><dt>Node.js, NestJS</dt><dd data-en="All 5 projects">Cả 5 dự án</dd></div>
-    <div><dt>Go</dt><dd>FoxEdu, ERP</dd></div>
-    <div><dt>WebSocket</dt><dd>FoxEdu, ERP</dd></div>
-    <div><dt>Kafka</dt><dd>CMC</dd></div>
-    <div><dt>Keycloak</dt><dd>ERP</dd></div>
+    <div><dt><a href="#lab" data-sim="cicd">Playwright</a></dt><dd>FoxEdu</dd></div>
+    <div><dt><a href="#lab" data-sim="exam">Node.js, NestJS</a></dt><dd data-en="All 5 projects">Cả 5 dự án</dd></div>
+    <div><dt><a href="#lab" data-sim="exam">Go</a></dt><dd>FoxEdu, ERP</dd></div>
+    <div><dt><a href="#lab" data-sim="live">WebSocket</a></dt><dd>FoxEdu, ERP</dd></div>
+    <div><dt><a href="#lab" data-sim="cdn">Kafka</a></dt><dd>CMC</dd></div>
+    <div><dt><a href="#lab" data-sim="sso">Keycloak</a></dt><dd>ERP</dd></div>
   </dl>
 </article></section>
 <section class="stop" data-stop="skillB"><article>
   <h2 data-en="Databases and DevOps">Cơ sở dữ liệu và DevOps</h2>
   <p data-en="Query optimisation, caching, containerisation and automated deployment on VPS and cloud.">Tối ưu truy vấn, cache, container hóa và tự động triển khai trên VPS và cloud.</p>
   <dl class="used">
-    <div><dt>MongoDB</dt><dd>FoxEdu, ERP</dd></div>
-    <div><dt>PostgreSQL</dt><dd>CMC</dd></div>
-    <div><dt>Redis</dt><dd>CMC, FoxEdu, ERP</dd></div>
-    <div><dt>Docker</dt><dd>CMC, FoxEdu, ERP, Edusoft</dd></div>
-    <div><dt>CI/CD</dt><dd>FoxEdu, ERP, Edusoft</dd></div>
-    <div><dt>Kubernetes</dt><dd>CMC</dd></div>
-    <div><dt>AWS</dt><dd>CMC, FoxEdu</dd></div>
+    <div><dt><a href="#lab" data-sim="exam">MongoDB</a></dt><dd>FoxEdu, ERP</dd></div>
+    <div><dt><a href="#lab" data-sim="cdn">PostgreSQL</a></dt><dd>CMC</dd></div>
+    <div><dt><a href="#lab" data-sim="cdn">Redis</a></dt><dd>CMC, FoxEdu, ERP</dd></div>
+    <div><dt><a href="#lab" data-sim="code">Docker</a></dt><dd>CMC, FoxEdu, ERP, Edusoft</dd></div>
+    <div><dt><a href="#lab" data-sim="cicd">CI/CD</a></dt><dd>FoxEdu, ERP, Edusoft</dd></div>
+    <div><dt><a href="#lab" data-sim="exam">Kubernetes</a></dt><dd>CMC</dd></div>
+    <div><dt><a href="#lab" data-sim="cdn">AWS</a></dt><dd>CMC, FoxEdu</dd></div>
     <div><dt>GCP</dt><dd>ERP</dd></div>
-    <div><dt>Nginx, Coolify, Nixpacks</dt><dd>ERP, Edusoft</dd></div>
-    <div><dt>Cloudflare</dt><dd>FoxEdu</dd></div>
+    <div><dt><a href="#lab" data-sim="cicd">Nginx, Coolify, Nixpacks</a></dt><dd>ERP, Edusoft</dd></div>
+    <div><dt><a href="#lab" data-sim="cdn">Cloudflare</a></dt><dd>FoxEdu</dd></div>
   </dl>
 </article></section>
 </div>

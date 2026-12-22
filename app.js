@@ -8,12 +8,14 @@ const tr = $$("[data-en]");
 tr.forEach(e => e.dataset.vi ??= e.textContent);
 let lang = document.documentElement.lang;
 try { if (lang === "vi" && localStorage.getItem("lang") === "en") lang = "en"; } catch {}
+let relabel = () => {};
 const show = l => {
   const en = l === "en";
   document.documentElement.lang = l;
   tr.forEach(e => e.textContent = e.dataset[l]);
   $("#lang").textContent = en ? "VI" : "EN";
   $("#lang").setAttribute("aria-label", en ? "Chuyển sang tiếng Việt" : "Switch to English");
+  relabel();
 };
 show(lang);
 $("#lang").onclick = () => { lang = lang === "vi" ? "en" : "vi"; show(lang); try { localStorage.setItem("lang", lang); } catch {} };
@@ -37,6 +39,7 @@ const POD = 160, MAXPOD = 8, GRADE = 400;
 const sim = {users: 500, rps: 50, queue: 0, wait: 0, ms: 40, hold: 0, goal: "", pods: Array.from({length: MAXPOD}, (_, i) => ({on: i < 2, up: i < 2 ? 1 : 0})),
   db: [{down: 0}, {down: 0}, {down: 0}], main: 0, vote: 0, trace: null};
 const ready = () => sim.pods.filter(p => p.on && p.up >= 1).length;
+const hold = t => Math.max(2.2, t[0].length/24); // giây dừng ở mỗi bước, đủ để đọc hết lời giải thích
 const tell = (vi, en) => { const e = $("#say"); e.dataset.vi = vi; e.dataset.en = en; e.textContent = e.dataset[lang]; };
 const pickPod = () => { const l = sim.pods.map((p, i) => p.on && p.up >= 1 ? i : -1).filter(i => i >= 0); return l.length ? l[Math.random()*l.length|0] : -1; };
 const STEPS = [
@@ -56,7 +59,7 @@ const killPod = i => { i ??= pickPod(); const p = sim.pods[i]; if (!p || !p.on |
 const killDb = () => { if (sim.vote || sim.db.some(d => d.down)) return; sim.db[sim.main].down = 8; sim.vote = 3;
   tell("Database chính vừa ngừng. Kafka giữ lại các bài đã nộp trong lúc các bản sao bầu database chính mới.", "The primary database just stopped. Kafka holds submissions while the replicas elect a new primary."); };
 let shown = 0;
-const step = dt => {
+const examStep = dt => {
   sim.rps += (sim.users/10 - sim.rps)*(1-Math.exp(-dt*2.2));
   const want = Math.max(2, Math.min(MAXPOD, Math.ceil(sim.users/10/(POD*.8)))), on = sim.pods.filter(p => p.on).length;
   if ((sim.hold -= dt) <= 0) {
@@ -78,13 +81,166 @@ const step = dt => {
   const q = sim.trace;
   if (q) { if (q.i === 1 && q.pod < 0) q.pod = pickPod();
     const stuck = (q.i === 1 && q.pod < 0) || (q.i >= 3 && sim.vote > 0);
-    if (!stuck && (q.u += dt/1.9) >= 1) { q.i++; q.u = 0; if (q.i >= STEPS.length) sim.trace = null; else tell(...STEPS[q.i]); } }
+    if (!stuck && (q.u += dt/hold(STEPS[q.i])) >= 1) { q.i++; q.u = 0; if (q.i >= STEPS.length) sim.trace = null; else tell(...STEPS[q.i]); } }
   if ((shown -= dt) <= 0) { shown = .2; const f = v => Math.round(v).toLocaleString(lang);
-    [["#m-rps", f(sim.rps)], ["#m-ms", sim.ms > 4500 ? "> 4.500 ms".replace(".", lang === "vi" ? "." : ",") : f(sim.ms) + " ms"], ["#m-pod", `${n}/${want}`], ["#m-wait", f(sim.wait)]]
-      .forEach(([k, v]) => { const e = $(k); if (e.textContent !== v) e.textContent = v; });
+    meters([f(sim.rps), sim.ms > 4500 ? "> " + f(4500) + " ms" : f(sim.ms) + " ms", `${n}/${want}`, f(sim.wait)]);
     $("#send").disabled = !!sim.trace; $("#kill-pod").disabled = !n; $("#kill-db").disabled = sim.vote > 0 || sim.db.some(d => d.down); } };
 $("#send").onclick = submit; $("#kill-pod").onclick = () => killPod(); $("#kill-db").onclick = killDb;
 $$("[name=load]").forEach(e => { e.checked = +e.value === sim.users; e.onchange = () => setLoad(+e.value); });
+
+/* ---------- Các kịch bản còn lại ----------
+   Mỗi kịch bản: nodes [tên, nhãn, loại, x, z, màu], links các đường nối, st trạng thái, meters bốn chỉ số, acts các thao tác.
+   Một thao tác trả về danh sách bước [từ, tới, tiếng Việt, tiếng Anh, thay đổi khi tới nơi]; các bước phụ thuộc trạng thái hiện tại. */
+const yes = ["Có", "Yes"], no = ["Không", "No"];
+const SC = {
+  code: {used: ["ERP giáo dục, FoxEdu", "Education ERP, FoxEdu"],
+    nodes: [["web","Next.js","screen",-4.7,-1.2,"rose"],["api","NestJS","block",-2.3,-1.2,"white"],["q","Queue","belt",.4,-1.2],["b1","Docker 1","block",3.9,-2.3,"pen"],["b2","Docker 2","block",3.9,-.5,"pen"],["b3","Docker 3","block",3.9,1.3,"pen"],["db","MongoDB","db",-1.4,1.7,"rose"]],
+    links: [["web","api"],["api","q"],["q","b1"],["q","b2"],["q","b3"],["b1","db"],["b2","db"],["b3","db"],["db","web"]],
+    st: () => ({n: 0, ok: 0, late: 0, box: 3, next: 1}),
+    meters: [["Bài đã chấm","Graded",s => s.n],["Đạt","Passed",s => s.ok],["Quá thời gian","Timed out",s => s.late],["Container sẵn sàng","Containers ready",s => `${s.box}/3`]],
+    hello: ["Mỗi bài code chạy trong một container riêng. Hãy nộp thử một bài đúng và một bài bị lặp vô hạn.", "Each program runs in its own container. Try submitting a correct one and one with an infinite loop."],
+    acts: [["Nộp code đúng","Submit correct code", s => { const b = "b"+s.next; s.next = s.next%3+1; return [
+        ["web","api","Người học gửi mã nguồn tới NestJS.","The learner sends source code to NestJS."],
+        ["api","q","NestJS kiểm tra yêu cầu rồi đưa bài vào hàng đợi.","NestJS validates the request and queues the program."],
+        ["q",b,"Một container trống nhận bài, biên dịch và chạy với bộ test.","A free container picks it up, compiles it and runs the test cases.",(s,N) => { s.box = 2; N[b] = "busy"; }],
+        [b,"db","Chạy đúng mọi test. Kết quả được lưu lại, container được dọn sạch.","All tests pass. The result is saved and the container is cleaned.",(s,N) => { s.box = 3; N[b] = ""; s.n++; s.ok++; }],
+        ["db","web","Người học thấy kết quả: Đạt.","The learner sees the result: Passed."]]; }],
+      ["Nộp code lặp vô hạn","Submit an infinite loop", s => { const b = "b"+s.next; s.next = s.next%3+1; return [
+        ["web","api","Người học gửi một chương trình không bao giờ dừng.","The learner sends a program that never stops."],
+        ["api","q","Hệ thống chưa biết bài bị lỗi, vẫn xếp vào hàng đợi như thường.","The system cannot tell yet, so it is queued as usual."],
+        ["q",b,"Container chạy mãi không xong và chạm giới hạn thời gian.","The container keeps running and hits its time limit.",(s,N) => { s.box = 2; N[b] = "bad"; }],
+        [b,"db","Container bị hủy và ghi nhận: Quá thời gian. Hai container kia không bị ảnh hưởng.","The container is destroyed and the result recorded: Timed out. The other two are unaffected.",(s,N) => { N[b] = "off"; s.n++; s.late++; }],
+        ["db","web","Container mới thay thế đã sẵn sàng, người học nhận được thông báo lỗi.","A fresh container takes its place and the learner sees the error.",(s,N) => { N[b] = ""; s.box = 3; }]]; }]]},
+  sso: {used: ["ERP giáo dục (Keycloak), FoxEdu (SSO tự phát triển)", "Education ERP (Keycloak), FoxEdu (in-house SSO)"],
+    nodes: [["learn","Learner","screen",-4.6,-1.5,"rose"],["admin","Admin","screen",-4.6,1.5,"pen"],["kc","Keycloak","block",-.6,-1.5,"pen"],["api","NestJS","block",1.2,1.5,"white"],["log","Audit log","db",4.6,1.5,"rose"]],
+    links: [["learn","kc"],["admin","kc"],["admin","api"],["api","log"]],
+    st: () => ({role: "", pw: 0, ok: 0, deny: 0}),
+    meters: [["Đang đăng nhập","Signed in",s => ({"": ["Chưa","No"], learner: ["Học viên","Learner"], admin: ["Quản trị","Admin"]}[s.role])],["Lần nhập mật khẩu","Password entries",s => s.pw],["Được phép","Allowed",s => s.ok],["Bị chặn","Denied",s => s.deny]],
+    hello: ["Đăng nhập một lần, dùng cho mọi ứng dụng. Hãy đăng nhập học viên rồi thử mở trang quản trị.", "Sign in once for every app. Sign in as a learner, then try opening the admin app."],
+    acts: [...[["learner","Đăng nhập học viên","Sign in as learner","học viên","learner"],["admin","Đăng nhập quản trị","Sign in as admin","quản trị","admin"]].map(([k,vi,en,rv,re]) => [vi,en, () => [
+        ["learn","kc","Ứng dụng chuyển người dùng tới Keycloak để đăng nhập.","The app redirects the user to Keycloak to sign in."],
+        ["kc","learn",`Mật khẩu đúng. Keycloak cấp token với vai trò ${rv}.`,`Password accepted. Keycloak issues a token with the ${re} role.`,s => { s.role = k; s.pw++; }]]]),
+      ["Mở trang quản trị","Open the admin app", s => !s.role ? [["admin","kc","Chưa có phiên đăng nhập. Ứng dụng chuyển tới Keycloak và dừng ở màn hình nhập mật khẩu.","No session yet. The app redirects to Keycloak and stops at the password screen."]] : [
+        ["admin","kc","Trang quản trị là ứng dụng khác, nên hỏi Keycloak người dùng là ai.","The admin app is a separate app, so it asks Keycloak who the user is."],
+        ["kc","admin","Phiên SSO còn hiệu lực. Token được cấp ngay, không hỏi lại mật khẩu.","The SSO session is still valid. A token is issued with no password prompt."],
+        ["admin","api","NestJS đọc vai trò trong token và đối chiếu với quyền truy cập (RBAC).","NestJS reads the role in the token and checks it against permissions (RBAC).",(s,N) => { if (s.role === "admin") s.ok++; else { s.deny++; N.api = "bad"; } }],
+        s.role === "admin" ? ["api","log","Đúng quyền. Dữ liệu quản trị được trả về và thao tác được ghi vào audit log.","Permission granted. Admin data is returned and the action is written to the audit log."]
+          : ["api","log","Học viên không có quyền quản trị: trả về lỗi 403 và ghi vào audit log.","A learner has no admin permission: 403 is returned and logged.",(s,N) => { N.api = ""; }]]],
+      ["Đăng xuất","Sign out", s => s.role ? [["learn","kc","Phiên SSO bị hủy. Mọi ứng dụng đều phải đăng nhập lại.","The SSO session ends. Every app must sign in again.",s => { s.role = ""; }]] : [["learn","kc","Hiện không có phiên đăng nhập nào.","There is no active session."]]]]},
+  live: {used: ["ERP giáo dục, FoxEdu", "Education ERP, FoxEdu"],
+    nodes: [["stu","Student","screen",-4.7,-.2,"rose"],["ws","WebSocket","block",-1.4,-.2,"pen"],["redis","Redis","db",1.6,-1.9,"rose"],["db","MongoDB","db",4.6,-1.9,"white"],["sup","Proctor","screen",2.8,1.5,"pen"]],
+    links: [["stu","ws"],["ws","redis"],["redis","db"],["ws","sup"]],
+    st: () => ({on: true, saved: 0, local: 0, msg: 0, late: 0}),
+    meters: [["Kết nối","Connected",s => s.on ? yes : no],["Câu đã lưu","Answers saved",s => s.saved],["Câu lưu tạm","Held on device",s => s.local],["Thông báo đã nhận","Messages received",s => s.msg]],
+    hello: ["Bài làm được lưu ngay sau mỗi câu trả lời. Hãy ngắt mạng, trả lời vài câu rồi nối lại.", "Work is saved after every answer. Cut the connection, answer a few questions, then reconnect."],
+    acts: [["Trả lời một câu","Answer a question", s => s.on ? [
+        ["stu","ws","Câu trả lời được gửi ngay qua kết nối WebSocket đang mở.","The answer is sent at once over the open WebSocket."],
+        ["ws","redis","Bài làm mới nhất được ghi vào Redis.","The latest work is written to Redis.",s => { s.saved++; }],
+        ["ws","sup","Màn hình giám thị cập nhật tiến độ, không cần tải lại trang.","The proctor's screen updates progress without a page reload."],
+        ["redis","db","Bài làm được lưu lâu dài vào MongoDB.","The work is stored permanently in MongoDB."]]
+        : [["stu","stu","Đang mất mạng. Câu trả lời được giữ tạm trên máy thí sinh.","Offline. The answer is held on the student's device.",s => { s.local++; }]]],
+      ["Ngắt hoặc nối mạng","Toggle connection", s => s.on ? [["ws","stu","Mất kết nối. Thí sinh vẫn làm bài tiếp được.","Connection lost. The student can keep working.",(s,N) => { s.on = false; N.stu = "off"; }]]
+        : [["stu","ws","Kết nối lại thành công. Máy thí sinh gửi bù phần còn thiếu.","Reconnected. The device sends whatever is missing.",(s,N) => { s.on = true; N.stu = ""; }],
+          ["ws","redis","Bài làm và thông báo đã đồng bộ đầy đủ, không mất câu nào.","Answers and messages are fully in sync, with nothing lost.",s => { s.saved += s.local; s.local = 0; s.msg += s.late; s.late = 0; }]]],
+      ["Giám thị gửi thông báo","Proctor sends a message", s => [
+        ["sup","ws","Giám thị gửi thông báo tới phòng thi.","The proctor sends a message to the exam room."],
+        s.on ? ["ws","stu","Thí sinh nhận được ngay lập tức.","The student receives it instantly.",s => { s.msg++; }] : ["ws","redis","Thí sinh đang mất mạng. Thông báo được giữ lại, chờ kết nối.","The student is offline. The message is held until they reconnect.",s => { s.late++; }]]]]},
+  cicd: {used: ["LMS Edusoft, ERP giáo dục, FoxEdu", "Edusoft LMS, Education ERP, FoxEdu"],
+    nodes: [["git","Git","block",-4.9,-1.5,"white"],["ci","Playwright","block",-2.3,-1.5,"pen"],["cool","Coolify","block",.4,-1.5,"white"],["nix","Nixpacks","block",3.5,-1.5,"pen"],["ng","Nginx","block",-2.3,1.6,"pen"],["a1","App 1","block",.9,1.6,"white"],["a2","App 2","block",3.5,1.6,"white"]],
+    links: [["git","ci"],["ci","cool"],["cool","nix"],["nix","a2"],["nix","a1"],["ng","a1"]],
+    st: () => ({v: 1, max: 1, n: 0, stop: 0, up: 2}),
+    meters: [["Phiên bản đang chạy","Live version",s => "v"+s.v],["Lần triển khai","Deployments",s => s.n],["Bị chặn khi kiểm thử","Blocked by tests",s => s.stop],["App đang phục vụ","Apps serving",s => `${s.up}/2`]],
+    hello: ["Từ lúc đẩy code tới khi chạy production, không thao tác tay. Hãy thử cả bản tốt lẫn bản lỗi.", "From push to production with no manual steps. Try a good release and a broken one."],
+    acts: [["Đẩy bản mới","Push a new version", s => { const v = s.max+1; return [
+        ["git","ci",`Code v${v} được đẩy lên. Playwright chạy kiểm thử đầu cuối.`,`v${v} is pushed. Playwright runs end-to-end tests.`,(s,N) => { N.ci = "busy"; }],
+        ["ci","cool","Kiểm thử đạt. Git webhook báo cho Coolify bắt đầu triển khai.","Tests pass. A Git webhook tells Coolify to deploy.",(s,N) => { N.ci = ""; }],
+        ["cool","nix","Nixpacks đóng gói mã nguồn thành một image Docker.","Nixpacks packages the source into a Docker image."],
+        ["nix","a1","App 1 được thay bằng bản mới. Nginx tạm chuyển hết yêu cầu sang App 2.","App 1 is replaced. Nginx sends all requests to App 2 meanwhile.",(s,N) => { N.a1 = "busy"; s.up = 1; }],
+        ["nix","a2","App 1 đã chạy tốt, tới lượt App 2. Người dùng không bị gián đoạn.","App 1 is healthy, so App 2 is next. Users see no interruption.",(s,N) => { N.a1 = ""; N.a2 = "busy"; }],
+        ["ng","a1",`Cả hai app đã chạy v${v}.`,`Both apps now run v${v}.`,(s,N) => { N.a2 = ""; s.up = 2; s.max = s.v = v; s.n++; }]]; }],
+      ["Đẩy bản có lỗi","Push a broken version", s => [
+        ["git","ci","Code có lỗi được đẩy lên. Playwright phát hiện một luồng không chạy đúng.","Broken code is pushed. Playwright finds a failing user flow.",(s,N) => { N.ci = "bad"; s.stop++; }],
+        ["ci","git",`Quy trình dừng lại và báo cho lập trình viên. Production vẫn chạy v${s.v}.`,`The pipeline stops and notifies the developer. Production stays on v${s.v}.`,(s,N) => { N.ci = ""; }]]],
+      ["Quay về bản trước","Roll back", s => s.v < 2 ? [["cool","cool","Đang ở phiên bản đầu tiên, chưa có bản nào để quay về.","This is the first version, so there is nothing to roll back to."]] : [
+        ["cool","a1",`Image v${s.v-1} vẫn còn lưu, Coolify chạy lại ngay mà không cần đóng gói lại.`,`The v${s.v-1} image is still stored, so Coolify starts it without rebuilding.`,(s,N) => { N.a1 = "busy"; s.up = 1; }],
+        ["ng","a1",`Hệ thống đã trở về v${s.v-1}.`,`The system is back on v${s.v-1}.`,(s,N) => { N.a1 = ""; s.up = 2; s.v--; s.n++; }]]]]},
+  cdn: {used: ["CMC Global", "CMC Global"],
+    nodes: [["cli","Client","screen",-5,-.2,"rose"],["cdn","CDN","block",-2.2,-2.1,"white"],["aws","AWS","block",1.3,-2.1,"dark"],["api","NestJS","block",-2.2,1.4,"pen"],["redis","Redis","db",.6,-.6,"rose"],["pg","PostgreSQL","db",3.9,-.9,"white"],["kf","Kafka","belt",1.1,2],["wk","Worker","block",4.6,2.3,"pen"]],
+    links: [["cli","cdn"],["cdn","aws"],["cli","api"],["api","redis"],["redis","pg"],["api","kf"],["kf","wk"],["wk","pg"]],
+    st: () => ({ms: 0, hit: 0, sql: 0, rep: 0, video: false, stat: false}),
+    meters: [["Phản hồi gần nhất","Last response",s => s.ms ? s.ms+" ms" : "–"],["Trúng cache","Cache hits",s => s.hit],["Truy vấn PostgreSQL","PostgreSQL queries",s => s.sql],["Báo cáo đã xong","Reports done",s => s.rep]],
+    hello: ["Hãy mở cùng một video hoặc thống kê hai lần và so sánh thời gian phản hồi.", "Open the same video or statistics twice and compare response times."],
+    acts: [["Mở video bài học","Open a lesson video", s => s.video ? [["cli","cdn","CDN đã có sẵn video ở máy chủ gần người học nên trả về ngay.","The CDN already holds the video near the learner and returns it at once.",s => { s.hit++; s.ms = 40; }]] : [
+        ["cli","cdn","CDN chưa có video này.","The CDN does not have this video yet."],
+        ["cdn","aws","CDN lấy video từ kho lưu trữ gốc trên AWS và giữ lại một bản.","The CDN fetches it from origin storage on AWS and keeps a copy."],
+        ["cdn","cli","Người học xem được video. Lần sau sẽ nhanh hơn nhiều.","The learner can watch. Next time will be much faster.",s => { s.video = true; s.ms = 620; }]]],
+      ["Xem thống kê","View statistics", s => s.stat ? [["cli","api","NestJS nhận yêu cầu xem thống kê.","NestJS receives the statistics request."],
+        ["api","redis","Redis có sẵn kết quả. PostgreSQL không phải làm gì.","Redis has the result ready. PostgreSQL does no work.",s => { s.hit++; s.ms = 25; }]] : [
+        ["cli","api","NestJS nhận yêu cầu xem thống kê.","NestJS receives the statistics request."],
+        ["api","redis","Redis chưa có kết quả.","Redis has no result yet."],
+        ["redis","pg","PostgreSQL chạy truy vấn tổng hợp trên dữ liệu lớn.","PostgreSQL runs an aggregate query over a large data set.",(s,N) => { N.pg = "busy"; s.sql++; }],
+        ["pg","redis","Kết quả được lưu vào Redis để dùng lại cho lần sau.","The result is kept in Redis for reuse.",(s,N) => { N.pg = ""; s.stat = true; s.ms = 480; }]]],
+      ["Xuất báo cáo lớn","Export a large report", () => [
+        ["cli","api","Báo cáo cần nhiều thời gian, NestJS không bắt người dùng ngồi chờ.","The report takes time, so NestJS does not keep the user waiting."],
+        ["api","kf","Việc được đưa vào Kafka. Người dùng nhận phản hồi ngay và dùng tiếp hệ thống.","The job goes to Kafka. The user gets a reply at once and carries on.",s => { s.ms = 60; }],
+        ["kf","wk","Worker nhận việc và xử lý ở phía sau.","A worker picks up the job in the background.",(s,N) => { N.wk = "busy"; }],
+        ["wk","pg","Worker đọc dữ liệu từ PostgreSQL và tạo báo cáo.","The worker reads from PostgreSQL and builds the report.",s => { s.sql++; }],
+        ["api","cli","Báo cáo đã xong, người dùng nhận thông báo.","The report is ready and the user is notified.",(s,N) => { N.wk = ""; s.rep++; }]]],
+      ["Xóa cache","Clear cache", () => [["api","redis","Cache đã xóa. Lần truy cập tới sẽ phải lấy lại dữ liệu từ nguồn.","Cache cleared. The next request must fetch from the source again.",s => { s.video = s.stat = false; }]]]]},
+  mfe: {used: ["ERP giáo dục, FoxEdu", "Education ERP, FoxEdu"],
+    nodes: [["ui","Shared UI","block",0,1.7,"white"],["p1","Admin","screen",-4.8,-1.2,"rose"],["p2","Learner","screen",-2.4,-1.2,"rose"],["p3","Portal","screen",0,-1.2,"rose"],["p4","Auth","screen",2.4,-1.2,"rose"],["p5","System","screen",4.8,-1.2,"rose"]],
+    links: [1,2,3,4,5].map(i => ["ui","p"+i]),
+    st: () => ({ui: 1, up: 5, solo: 0, hue: 0}),
+    meters: [["Phiên bản UI chung","Shared UI version",s => "v"+s.ui],["Ứng dụng đang chạy","Apps running",s => `${s.up}/5`],["Triển khai riêng","Solo deployments",s => s.solo],["App dùng chung UI","Apps sharing UI",() => 5]],
+    hello: ["Năm ứng dụng Next.js dùng chung một thư viện giao diện. Hãy đổi component chung và xem cả năm cùng cập nhật.", "Five Next.js apps share one UI library. Change a shared component and watch all five update."],
+    acts: [["Đổi component dùng chung","Change a shared component", () => [["ui",["p1","p2","p3","p4","p5"],"Sửa một lần trong thư viện chung, cả năm ứng dụng cùng nhận giao diện mới.","One edit in the shared library reaches all five apps.",(s,N) => { s.ui++; s.hue = (s.hue+1)%3; ["p1","p2","p3","p4","p5"].forEach(p => N[p] = ["","blue","ink"][s.hue]); }]]],
+      ["Triển khai riêng một app","Deploy one app", s => [
+        ["ui","p2","Chỉ ứng dụng học viên được đóng gói lại với tính năng mới.","Only the learner app is rebuilt with a new feature.",(s,N) => { s.keep = N.p2; N.p2 = "busy"; }],
+        ["ui","p2","Đã xong. Bốn ứng dụng còn lại không phải triển khai lại.","Done. The other four apps did not need redeploying.",(s,N) => { N.p2 = s.keep || ""; s.solo++; }]]],
+      ["Làm hỏng một app","Break one app", () => [
+        ["ui","p3","Cổng thông tin gặp lỗi. Bốn ứng dụng kia vẫn hoạt động vì chạy độc lập.","The portal fails. The other four keep working because they run independently.",(s,N) => { s.keep = N.p3; N.p3 = "off"; s.up = 4; }],
+        ["ui","p3","Bản sửa được triển khai riêng cho cổng thông tin. Đủ năm ứng dụng.","A fix is deployed to the portal alone. All five apps are back.",(s,N) => { N.p3 = s.keep || ""; s.up = 5; s.solo++; }]]]]},
+  ai: {used: ["Claude Bridge", "Claude Bridge"],
+    nodes: [["task","Task","screen",-5,-.1,"rose"],["br","Bridge","block",-2.5,-.1,"pen"],["c1","Coder A","block",.2,-1.9,"white"],["c2","Coder B","block",.2,1.6,"white"],["rv","Reviewer","block",2.8,-.1,"pen"],["fx","Fixer","block",2.8,2.1,"white"],["git","Git","db",5.1,-.1,"rose"]],
+    links: [["task","br"],["br","c1"],["br","c2"],["c1","rv"],["c2","rv"],["rv","fx"],["rv","git"]],
+    st: () => ({done: 0, gate: 0, back: 0, run: 0}),
+    meters: [["Việc hoàn tất","Tasks done",s => s.done],["Cổng đã qua","Gates passed",s => `${s.gate}/6`],["Lần trả lại","Sent back",s => s.back],["Agent đang chạy","Agents running",s => s.run]],
+    hello: ["Agent viết code nhưng không tự duyệt bài của mình. Hãy giao một việc và theo dõi sáu cổng kiểm định.", "Agents write code but never approve their own work. Assign a task and follow the six checks."],
+    acts: [[0,"Giao một việc","Assign a task"],[1,"Giao việc phát sinh lỗi","Assign a task that fails"]].map(([bad,vi,en]) => [vi,en, () => [
+        ["task","br","Bridge đọc mô tả công việc và xác định hai repository liên quan.","Bridge reads the task and identifies two repositories.",s => { s.gate = 0; }],
+        ["br",["c1","c2"],"Hai agent coder làm việc song song, mỗi agent một repository.","Two coder agents work in parallel, one per repository.",(s,N) => { N.c1 = N.c2 = "busy"; s.run = 2; }],
+        ...(bad ? [[["c1","c2"],"rv","Test đạt, nhưng cổng thứ tư phát hiện API hai bên không khớp.","Tests pass, but the fourth check finds the two APIs do not match.",(s,N) => { N.c1 = N.c2 = ""; N.rv = "bad"; s.gate = 3; s.back++; s.run = 1; }],
+          ["rv","fx","Lỗi được chuyển cho agent fixer kèm lý do cụ thể.","The failure goes to a fixer agent with the exact reason.",(s,N) => { N.rv = ""; N.fx = "busy"; }],
+          ["fx","rv","Bản sửa được kiểm định lại từ đầu và qua đủ sáu cổng.","The fix is checked again from the start and passes all six.",(s,N) => { N.fx = ""; s.gate = 6; }]]
+        : [[["c1","c2"],"rv","Kết quả lần lượt qua sáu cổng: test, preflight, đối chiếu, API, quy chuẩn và ngữ nghĩa.","The work goes through six checks: tests, preflight, diff, API, style and semantics.",(s,N) => { N.c1 = N.c2 = ""; s.gate = 6; s.run = 1; }]]),
+        ["rv","git","Công việc được tính là hoàn tất và sẵn sàng để lập trình viên xem lại.","The task counts as done and is ready for a developer to review.",s => { s.done++; s.run = 0; }]]])}};
+const EXAM = {used: ["ERP giáo dục, FoxEdu, CMC Global", "Education ERP, FoxEdu, CMC Global"], hello: ["Hệ thống đang chạy ổn định. Hãy thử tăng số thí sinh hoặc tắt một pod.", "The system is stable. Try adding students or stopping a pod."],
+  meters: [["Yêu cầu/giây","Requests/s"],["Độ trễ","Latency"],["Pod đang chạy","Pods running"],["Bài chờ chấm","Awaiting grading"]]};
+for (const k in SC) { SC[k].s = SC[k].st(); SC[k].N = {}; }
+let scene = "exam", play = null; // play: thao tác đang chạy trong kịch bản hiện tại
+const say2 = p => Array.isArray(p) ? p[lang === "en" ? 1 : 0] : String(p);
+const dds = $$(".meters dd"), dts = $$(".meters dt");
+const meters = v => dds.forEach((e, i) => { if (e.textContent !== v[i]) e.textContent = v[i]; });
+const paintMeters = () => { if (scene !== "exam") meters(SC[scene].meters.map(m => say2(m[2](SC[scene].s)))); };
+const buttons = () => { const d = SC[scene]; $("#acts").replaceChildren(...(d ? d.acts.map(([vi, en, go], i) => { const b = document.createElement("button");
+  b.type = "button"; b.className = i ? "btn" : "btn full"; b.textContent = lang === "en" ? en : vi; b.disabled = !!play;
+  b.onclick = () => { if (play) return; play = {steps: go(d.s), i: 0, u: 0, hit: false}; tell(play.steps[0][2], play.steps[0][3]); $$("#acts button").forEach(x => x.disabled = true); }; return b; }) : [])); };
+relabel = () => { const d = SC[scene] || EXAM; $("#used").textContent = (lang === "en" ? "Used at: " : "Đã dùng tại: ") + say2(d.used) + (lang === "en" ? ". Figures are simulated." : ". Số liệu mô phỏng.");
+  dts.forEach((e, i) => e.textContent = say2(d.meters[i])); buttons(); paintMeters(); };
+const pick = id => { if (id !== "exam" && !SC[id]) return; if (id !== scene) { if (play) { const d = SC[scene]; d.s = d.st(); d.N = {}; play = null; } // bỏ dở thì bắt đầu lại từ đầu
+    scene = id; tell(...(SC[id] || EXAM).hello); }
+  $$("#tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.sim === id)); $("#exam-ui").hidden = id !== "exam"; relabel();
+  const b = $(`#tabs [data-sim=${id}]`); b.parentNode.scrollTo({left: b.offsetLeft - 20, behavior: calm ? "auto" : "smooth"}); };
+$$("[data-sim]").forEach(b => b.addEventListener("click", () => pick(b.dataset.sim)));
+pick("exam");
+const MOVE = 1.1; // giây để khối dữ liệu đi hết một chặng
+const step = dt => {
+  if (scene === "exam") return examStep(dt);
+  if (!play) return; const d = SC[scene], q = play.steps[play.i];
+  play.u += dt;
+  if (!play.hit && play.u >= MOVE) { play.hit = true; q[4]?.(d.s, d.N); paintMeters(); }
+  if (play.u >= hold([q[2]])) { play.i++; play.u = 0; play.hit = false;
+    if (play.i >= play.steps.length) { play = null; $$("#acts button").forEach(b => b.disabled = false); } else tell(play.steps[play.i][2], play.steps[play.i][3]); } };
 let ticking = 0; // không có 3D hoặc người dùng tắt chuyển động: vẫn chạy số liệu
 const tick = after => { ticking ||= setInterval(() => { step(.2); after?.(); }, 200); };
 
@@ -117,14 +273,14 @@ const world = () => {
   let ratio = Math.min(devicePixelRatio, 1.75); gl.setPixelRatio(ratio);
   gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap;
   gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = .95;
-  const FOV = 26, scene = new T.Scene(), cam = new T.PerspectiveCamera(FOV, 1, .5, 220);
+  const FOV = 26, space = new T.Scene(), cam = new T.PerspectiveCamera(FOV, 1, .5, 220);
   const room = new T.Scene(); room.background = new T.Color("#8d8088");
   [[0,9,0,14,1,14,5],[-9,3,4,1,8,8,6],[8,2,9,6,6,1,3]].forEach(([x,y,z,w,h,d,k]) => {
     const m = new T.Mesh(new T.BoxGeometry(w,h,d), new T.MeshBasicMaterial({color: new T.Color(k,k,k)})); m.position.set(x,y,z); room.add(m); });
-  scene.environment = new T.PMREMGenerator(gl).fromScene(room, .04).texture;
+  space.environment = new T.PMREMGenerator(gl).fromScene(room, .04).texture;
   const sun = new T.DirectionalLight("#fff4ee", 2.4); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 5; sun.shadow.bias = -.0004; sun.shadow.normalBias = .03;
-  Object.assign(sun.shadow.camera, {left:-17, right:17, top:15, bottom:-13, near:1, far:60}); scene.add(sun, sun.target);
+  Object.assign(sun.shadow.camera, {left:-17, right:17, top:15, bottom:-13, near:1, far:60}); space.add(sun, sun.target);
   const mat = (color, roughness = .38, metalness = .05, env = .4) => new T.MeshStandardMaterial({color, roughness, metalness, envMapIntensity: env});
   const slab = (w, d, h, rad, m) => {
     const s = new T.Shape(), x = w/2, y = d/2, b = Math.min(.05, h/4);
@@ -144,7 +300,7 @@ const world = () => {
     o.rotation.x = -Math.PI/2; return o; };
   const at = (o, x, y, z) => (o.position.set(x, y, z), o);
   const up = o => (o.rotation.x = 0, o); // dựng chữ đứng
-  const floor = new T.Mesh(new T.PlaneGeometry(420, 90), new T.ShadowMaterial({color:"#12040c", opacity:.4})); floor.rotation.x = -Math.PI/2; floor.position.set(100, -.8, 0); floor.receiveShadow = true; scene.add(floor);
+  const floor = new T.Mesh(new T.PlaneGeometry(420, 90), new T.ShadowMaterial({color:"#12040c", opacity:.4})); floor.rotation.x = -Math.PI/2; floor.position.set(100, -.8, 0); floor.receiveShadow = true; space.add(floor);
   const mesh = (g, m) => { const o = new T.Mesh(g, m); o.castShadow = o.receiveShadow = true; return o; };
   const glow = c => new T.MeshBasicMaterial({color: c});
 
@@ -155,16 +311,16 @@ const world = () => {
     fragmentShader: `varying vec2 v; uniform vec3 a, b; uniform vec2 g; uniform float asp;
       void main(){ vec2 k = vec2(asp, 1.); float R = length(max(g, 1.-g)*k)*.72, n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)))*43758.5453);
         gl_FragColor = vec4(mix(a, b, clamp(length((v-g)*k)/R, 0., 1.)) + (n-.5)/160., 1.); }`}));
-  back.frustumCulled = false; back.renderOrder = -10; scene.add(back);
+  back.frustumCulled = false; back.renderOrder = -10; space.add(back);
 
   // Khối nhỏ lơ lửng phía sau suốt hành trình: tạo chiều sâu khi camera bay, chỉ tốn một lệnh vẽ
   const dust = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({color: "#fff", transparent: true, opacity: .15, depthWrite: false}), 260);
   { const o = new T.Object3D(); let q = 7; const rnd = () => (q = q*16807 % 2147483647) / 2147483647;
     for (let i = 0; i < 260; i++) { o.position.set(-22 + rnd()*292, rnd()*15, -8 - rnd()*17); o.rotation.set(rnd()*6, rnd()*6, 0); o.scale.setScalar(.09 + rnd()*rnd()*.42); o.updateMatrix(); dust.setMatrixAt(i, o.matrix); } }
-  dust.frustumCulled = false; scene.add(dust);
+  dust.frustumCulled = false; space.add(dust);
 
   /* 1. Bốn tầng của một hệ thống */
-  const root = new T.Group(); root.position.x = K; scene.add(root);
+  const root = new T.Group(); root.position.x = K; space.add(root);
   const W = 6.4, D = 4.4, H = .26, gap = 2.05, tiers = [];
   const tier = (i, m) => { const g = new T.Group(); g.add(slab(W, D, H, .42, m)); g.userData = {i, y: (3-i)*gap}; g.position.y = g.userData.y; root.add(g); tiers.push(g); return g; };
   const white = mat("#ffffff"), rose = mat("#c4114b"), pen = mat("#1a33c4"), dark = mat("#2a2430"), dark2 = mat("#463c4e", .45);
@@ -210,8 +366,9 @@ const world = () => {
     for (let k=0;k<2;k++) { const o = new T.Mesh(new T.SphereGeometry(.085,20,14), glow("#fff")); o.userData = {o: i*.31+k*.5, dir: i%2?1:-1}; beads.push(at(o,x,0,z)); root.add(o); } });
 
   /* Hệ thống thi trực tuyến đang chạy. Hàng sau đi sang phải: thí sinh, Nginx, NestJS. Hàng trước quay về trái: Kafka, Go, MongoDB */
-  const sys = new T.Group(); scene.add(sys);
-  const base = slab(12.4, 7, .4, .6, dark); sys.add(at(base, 0, -.4, 0));
+  const lab = new T.Group(); space.add(lab);
+  const base = slab(12.4, 7, .4, .6, dark); lab.add(at(base, 0, -.4, 0));
+  const sys = new T.Group(); lab.add(sys);
   const tag = (t, w, x, z) => sys.add(at(word(t, w, w*.3, "#fff"), x, .02, z));
   const lap = screen(1.7, 1.15, (c, w, h) => { rr(c,0,0,w,h,22,"#fff"); rr(c,0,0,w,42,[22,22,0,0],"#d3205a"); for (let i=0;i<3;i++) { rr(c,28,66+i*66,34,34,17,i===1?"#2743d8":"#e3dbe6"); rr(c,80,76+i*66,w*(.62-i*.1),14,7,"#cbbfd0"); } });
   lap.rotation.set(-.2,.25,0); sys.add(at(lap, -5, .62, -2));
@@ -228,14 +385,46 @@ const world = () => {
   const DX = [-3.45,-4.5,-5.5], dbs = DX.map(x => can(x, 1.6, white, .42)); tag("MongoDB", 2.1, -4.5, 2.7);
   const crown = new T.Mesh(new T.TorusGeometry(.62, .05, 10, 60), glow("#ff4f86")); crown.rotation.x = Math.PI/2; sys.add(at(crown, DX[0], .06, 1.6));
   const cubeG = slab(.2, .2, .18, .04, white).geometry;
-  const pool = n => { const o = new T.InstancedMesh(cubeG, new T.MeshBasicMaterial({color: "#fff"}), n); for (let i=0;i<n;i++) o.setColorAt(i, new T.Color("#fff")); o.frustumCulled = false; sys.add(o); return o; };
+  const pool = n => { const o = new T.InstancedMesh(cubeG, new T.MeshBasicMaterial({color: "#fff"}), n); for (let i=0;i<n;i++) o.setColorAt(i, new T.Color("#fff")); o.frustumCulled = false; lab.add(o); return o; };
   const flow = pool(220), stock = pool(36), inkA = new T.Color("#ff4f86"), inkB = new T.Color("#8ea0ff"), tmp = new T.Object3D(), runs = [];
   for (let i=0;i<36;i++) stock.setColorAt(i, inkA);
-  const hero1 = slab(.46, .46, .42, .1, new T.MeshBasicMaterial({color: "#ffd23f"})); hero1.visible = false; sys.add(hero1);
+  const hero1 = slab(.46, .46, .42, .1, new T.MeshBasicMaterial({color: "#ffd23f"})); hero1.visible = false; lab.add(hero1);
+  const more = Array.from({length: 4}, () => { const o = new T.Mesh(hero1.geometry, hero1.material); o.visible = false; lab.add(o); return o; }), gold = [hero1, ...more];
   const CL = [-4.3,.5,-1.7], NG = [-1.75,.78,-1.7], KI = [3.0,.34,1.6], KO = [-.35,.34,1.6], GO = [-1.75,.78,1.6], RD = [4.75,1.1,1.5], PD = i => { const [x, z] = podAt(i); return [x, 1, z]; }, DB = () => [DX[sim.main], 1.1, 1.6];
   const hop = (a, b, u, o, lift = .35) => { u = u*u*(3-2*u); o.position.set(mix(a[0],b[0],u), mix(a[1],b[1],u) + Math.sin(u*Math.PI)*lift, mix(a[2],b[2],u)); };
   const dist = (a, b) => Math.hypot(a[0]-b[0], a[2]-b[2]);
   let owed = 0;
+  // Các kịch bản khác dùng chung sàn: khối dịch vụ, cơ sở dữ liệu, màn hình, băng chuyền, và vạch nối giữa chúng
+  const MOOD = {bad: "#ff2348", busy: "#ffc21f", off: "#4d4355", blue: "#2743d8", ink: "#211c24"}, tone = {rose, pen, white, dark: dark2};
+  const line = new T.MeshBasicMaterial({color: "#fff", transparent: true, opacity: .3});
+  const sets = Object.fromEntries(Object.entries(SC).map(([id, d]) => { const g = new T.Group(); g.visible = false; lab.add(g); const at3 = {}, bits = [];
+    d.nodes.forEach(([k, name, kind, x, z, col]) => { const o = new T.Group(), m = (tone[col] || dark2).clone(), n = {o, m, base: m.color.clone(), top: .8};
+      if (kind === "block") { o.add(slab(2.05, 1.35, .6, .2, m)); o.add(at(word(name, 1.8, .7, col === "white" ? "#1b2fae" : "#fff"), 0, .608, 0)); }
+      else { o.add(at(word(name, 1.7, .5, "#fff"), 0, .02, kind === "screen" ? .72 : .92));
+        if (kind === "db") { for (let i=0;i<3;i++) o.add(at(mesh(new T.CylinderGeometry(.56,.56,.28,40), m), 0, .15+i*.32, 0)); n.top = 1.15; }
+        if (kind === "belt") { o.add(slab(2.9, 1, .18, .2, m)); n.top = .4; }
+        if (kind === "screen") { const p = screen(1.75, 1.2, (c, w, h) => { rr(c,0,0,w,h,22,"#fff"); rr(c,24,h*.34,w*.5,h*.24,14,"#f1eef3"); rr(c,w*.62,h*.34,w*.32,h*.24,14,"#e6eafd"); for (let i=0;i<2;i++) rr(c,24,h*(.68+i*.13),w*(.7-i*.2),14,7,"#cbbfd0"); });
+          m.dispose(); n.m = new T.MeshBasicMaterial({color: m.color, toneMapped: false}); n.base = m.color.clone(); p.add(at(new T.Mesh(new T.PlaneGeometry(1.6, .27), n.m), 0, .39, .145)); p.rotation.x = -.2; o.add(at(p, 0, .66, 0)); n.top = 1; } }
+      g.add(at(o, x, 0, z)); at3[k] = Object.assign(n, {p: [x, n.top, z]}); });
+    d.links.forEach(([a, b]) => { const p = at3[a].p, q = at3[b].p, l = dist(p, q), o = new T.Mesh(new T.BoxGeometry(l, .02, .06), line); o.position.set((p[0]+q[0])/2, .012, (p[2]+q[2])/2); o.rotation.y = -Math.atan2(q[2]-p[2], q[0]-p[0]); g.add(o); bits.push(o); });
+    return [id, {g, at3, bits}]; }));
+  const shade = new T.Color(), trips = []; let due = 0, lastScene = "exam";
+  const script3d = (dt, t) => {
+    const cur = scene;
+    if (lastScene !== cur) { lastScene = cur; trips.length = 0; flow.count = 0; if (cur !== "exam") { stock.count = 0; } gold.forEach(o => o.visible = false); }
+    for (const id in sets) { const S3 = sets[id], on = id === cur; stage("s-"+id, on, dt, 1.1); if (calm) E["s-"+id] = on ? 1 : 0; S3.g.visible = E["s-"+id] > .02 && (on || E.xs <= 0); if (!S3.g.visible) continue;
+      const list = Object.entries(S3.at3); list.forEach(([k, n], i) => { const e = enter("s-"+id, i, list.length); n.o.scale.setScalar(e); n.o.position.y = (1-e)*1.6;
+        const md = SC[id].N[k]; shade.copy(n.base); if (md) shade.set(MOOD[md]); n.m.color.lerp(shade, calm ? 1 : 1-Math.exp(-dt*8)); }); S3.bits.forEach(o => o.visible = E["s-"+id] > .6); }
+    if (cur === "exam") return;
+    const S3 = sets[cur], q = play?.steps[play.i], P = k => S3.at3[k].p; gold.forEach(o => o.visible = false);
+    if (q) { const from = [q[0]].flat(), to = [q[1]].flat(), n = Math.max(from.length, to.length), u = clamp(play.u/MOVE);
+      for (let i=0;i<n;i++) { const o = gold[i], a = P(from[i % from.length]), b = P(to[i % to.length]); o.visible = true; hop(a, b, u, o, a === b ? 1.1 : .6); o.position.y += .3; o.rotation.y = t*1.5; o.scale.setScalar(1 + Math.sin(t*6)*.08); } }
+    if (calm) { flow.count = 0; return; }
+    if (E["s-"+cur] >= 1) due += dt*5;
+    for (; due > 1; due--) { const l = SC[cur].links[Math.random()*SC[cur].links.length|0], back = Math.random() < .4; trips.push({a: P(l[back ? 1 : 0]), b: P(l[back ? 0 : 1]), u: 0, back}); }
+    let c = 0; for (let k = trips.length-1; k >= 0; k--) { const o = trips[k]; if ((o.u += dt*2.6/Math.max(1, dist(o.a, o.b))) >= 1) { trips.splice(k, 1); continue; }
+      hop(o.a, o.b, o.u, tmp, .25); tmp.rotation.set(0, t, 0); tmp.scale.setScalar(.8); tmp.updateMatrix(); flow.setMatrixAt(c, tmp.matrix); flow.setColorAt(c, o.back ? inkB : inkA); c++; }
+    flow.count = c; flow.instanceMatrix.needsUpdate = true; flow.instanceColor.needsUpdate = true; };
   const live3d = (dt, t, show) => {
     podBox.forEach((o, i) => { const q = sim.pods[i], m = o.userData, to = q.on ? .35 + .65*q.up : 0; m.v = mix(m.v, to, 1-Math.exp(-dt*(q.on ? 7 : 11))); if (calm) m.v = to; o.visible = m.v > .02; o.scale.setScalar(Math.max(.01, m.v)); o.rotation.z = q.on ? 0 : (1-m.v)*1.1;
       const heat = q.up < 1 ? 0 : clamp((sim.rps/(Math.max(1, ready())*POD)-.55)/.45 + sim.queue/400); m.m.color.lerp(c1.set(q.on && q.up < 1 ? "#6f86ff" : "#ffffff").lerp(inkA, heat*.85), calm ? 1 : 1-Math.exp(-dt*6)); });
@@ -244,7 +433,7 @@ const world = () => {
     const n = Math.min(36, Math.ceil(sim.wait/18)); stock.count = n;
     for (let i=0;i<n;i++) { tmp.position.set(-.2 + (i%12)*.27, .2 + Math.floor(i/24)*.2, 1.42 + (Math.floor(i/12)%2)*.36); tmp.rotation.set(0,0,0); tmp.scale.setScalar(1); tmp.updateMatrix(); stock.setMatrixAt(i, tmp.matrix); } stock.instanceMatrix.needsUpdate = true;
     const q = sim.trace; hero1.visible = !!q;
-    if (q) { const P = PD(Math.max(0, q.pod)), way = [CL, NG, P, KI, KO, GO, DB()]; hop(way[q.i], way[q.i+1], clamp(q.u/.62), hero1, q.i === 3 ? 0 : .6); hero1.rotation.y = t*1.5; hero1.scale.setScalar(1 + Math.sin(t*6)*.08); }
+    if (q) { const P = PD(Math.max(0, q.pod)), way = [CL, NG, P, KI, KO, GO, DB()]; hop(way[q.i], way[q.i+1], clamp(q.u*hold(STEPS[q.i])/MOVE), hero1, q.i === 3 ? 0 : .6); hero1.rotation.y = t*1.5; hero1.scale.setScalar(1 + Math.sin(t*6)*.08); }
     if (calm) { flow.count = 0; return; }
     owed += show ? dt*(4 + sim.rps*.036) : 0;
     for (; owed > 1; owed--) if (runs.length < 220) { const pod = pickPod(); runs.push({pod, write: Math.random() < .35, i: 0, u: 0, j: (Math.random()-.5)*.5}); }
@@ -258,13 +447,13 @@ const world = () => {
     flow.count = c; flow.instanceMatrix.needsUpdate = true; flow.instanceColor.needsUpdate = true; };
   // Bấm thẳng vào một pod trong mô hình để tắt nó
   const ray = new T.Raycaster(), spot = new T.Vector2();
-  const podUnder = e => { if (!e.target.closest?.("[data-stop=hero],[data-stop=lab]") || e.target.closest("article,.facts")) return -1;
+  const podUnder = e => { if (!e.target.closest?.("[data-stop=hero],[data-stop=lab]") || e.target.closest("article,.facts") || scene !== "exam") return -1;
     spot.set(e.clientX/W0*2-1, 1-e.clientY/H0*2); ray.setFromCamera(spot, cam); return ray.intersectObjects(podBox.filter(o => o.visible))[0]?.object.userData.pod ?? -1; };
   addEventListener("click", e => { const i = podUnder(e); if (i >= 0) killPod(i); });
   addEventListener("pointermove", e => { if (e.pointerType === "mouse") document.body.style.cursor = podUnder(e) >= 0 ? "pointer" : ""; }, {passive: true});
 
   /* 2. Bậc thang sự nghiệp: mỗi bậc một nơi làm việc, chiều dài gần theo thời gian */
-  const career = new T.Group(); career.position.set(...C); scene.add(career);
+  const career = new T.Group(); career.position.set(...C); space.add(career);
   const steps = [["DCV","2022",8.4,1.1,rose],["LMS","2023",7.4,2.3,white],["ERP","2025",9.2,3.5,pen],["CMC","2026",4.6,4.7,white]];
   let sx = 0; const mid = [], rungs = steps.map(() => { const g = new T.Group(); career.add(g); return g; });
   steps.forEach(([n, y, w, h, m], i) => { const x = sx + w/2; mid.push([x, h]);
@@ -302,7 +491,7 @@ const world = () => {
   props[3].push(cl); props.flat().forEach(o => o.userData.y0 = o.position.y);
 
   /* 3. AI: lõi điều phối, công cụ và các module quay quanh */
-  const ai = new T.Group(); ai.position.set(...A); scene.add(ai);
+  const ai = new T.Group(); ai.position.set(...A); space.add(ai);
   const core = mesh(new T.IcosahedronGeometry(1.25, 0), new T.MeshStandardMaterial({color:"#e0245f", roughness:.22, metalness:.25, flatShading:true, envMapIntensity:.9})); ai.add(core);
   const cage = new T.LineSegments(new T.EdgesGeometry(new T.IcosahedronGeometry(1.75, 0)), new T.LineBasicMaterial({color:"#ffffff", transparent:true, opacity:.55})); ai.add(cage);
   [3.1, 4.6].forEach(r => { const o = new T.Mesh(new T.TorusGeometry(r, .016, 8, 140), rail); o.rotation.x = Math.PI/2; ai.add(o); });
@@ -316,7 +505,7 @@ const world = () => {
   const cubes = Array.from({length: 10}, (_, i) => { const o = slab(.56, .56, .5, .12, [white, hot, sky2, dark2, sky2][i%5]); ai.add(o); return {o, a: i/10*Math.PI*2, h: (i%3-1)*.28}; });
 
   // Claude Bridge: sáu cổng kiểm tra, công việc phải chui qua hết
-  const br = new T.Group(); br.position.set(A[0]+22, 0, 0); scene.add(br);
+  const br = new T.Group(); br.position.set(A[0]+22, 0, 0); space.add(br);
   br.add(at(slab(12.4, 1.5, .2, .3, dark), 0, -.7, 0));
   const gates = Array.from({length: 6}, (_, i) => { const m = new T.MeshStandardMaterial({color: "#ffffff", roughness:.35, envMapIntensity:.4});
     const s = new T.Shape(), o = 1.2, p = .85, box4 = (S, q, r) => { S.moveTo(-q+r,-q); S.lineTo(q-r,-q); S.quadraticCurveTo(q,-q,q,-q+r); S.lineTo(q,q-r); S.quadraticCurveTo(q,q,q-r,q); S.lineTo(-q+r,q); S.quadraticCurveTo(-q,q,-q,q-r); S.lineTo(-q,-q+r); S.quadraticCurveTo(-q,-q,-q+r,-q); };
@@ -326,7 +515,7 @@ const world = () => {
   const jobsRun = Array.from({length: 3}, (_, i) => { const o = slab(.62,.62,.62,.12, i%2 ? pen : hot); br.add(o); return {o, k: i/3}; });
 
   // Plugo: khung chat trên một website
-  const pl = new T.Group(); pl.position.set(A[0]+42, 0, 0); scene.add(pl);
+  const pl = new T.Group(); pl.position.set(A[0]+42, 0, 0); space.add(pl);
   const site = screen(4.4, 3, (c, w, h) => { rr(c,0,0,w,h,30,"#fff"); rr(c,0,0,w,64,[30,30,0,0],"#211c24"); ["#ff5d8f","#ffc4d5","#7f94ff"].forEach((f,i)=>rr(c,28+i*32,24,18,18,9,f));
     rr(c,44,110,w*.4,46,16,"#211c24"); for (let i=0;i<3;i++) rr(c,44,182+i*36,w*(.42-i*.05),20,10,"#d9d0dd"); rr(c,44,310,170,54,27,"#d3205a"); for (let i=0;i<3;i++) rr(c,44+i*(w-68)/3,420,(w-68)/3-20,h-464,22,["#fdeaf0","#e6eafd","#f1eef3"][i]); });
   site.rotation.x = -.1; pl.add(at(site, -.5, 1.45, -.4));
@@ -337,7 +526,7 @@ const world = () => {
   const puck = mesh(new T.SphereGeometry(.42, 40, 28), hot); pl.add(at(puck, 3.1, .1, 1.7)); pl.add(at(slab(8.4, 4.6, .3, .5, dark), .2, -.75, .3));
 
   /* 4. FoxEdu: năm ứng dụng trên một nền chung */
-  const fox = new T.Group(); fox.position.set(...F); scene.add(fox);
+  const fox = new T.Group(); fox.position.set(...F); space.add(fox);
   fox.add(at(mesh(new T.CylinderGeometry(4.6, 4.75, .4, 90), hot), 0, -.55, 0)); fox.add(at(mesh(new T.CylinderGeometry(3.1, 3.1, .34, 90), white), 0, -.18, 0));
   const ui = [["#d3205a","#fdeaf0"],["#2743d8","#e6eafd"],["#211c24","#f1eef3"],["#d3205a","#fbd3df"],["#2743d8","#dfe4fd"]];
   const apps = ui.map(([k, p], i) => { const s = screen(2.15, 1.55, (c, w, h) => {
@@ -353,7 +542,7 @@ const world = () => {
   tower.add(at(up(word("Go",1.2,.6,"#d3205a")),0,1.16,.79)); tower.add(at(up(word("NestJS",1.6,.6,"#fff")),0,.36,.965)); tower.add(at(up(word("SSO",.9,.5,"#fff")),0,1.96,.615));
 
   /* 5. Chữ L lớn ở chặng cuối */
-  const last = new T.Group(); last.position.set(...L); scene.add(last);
+  const last = new T.Group(); last.position.set(...L); space.add(last);
   const ls = new T.Shape(); [[0,0],[3.4,0],[3.4,1.3],[1.4,1.3],[1.4,4.6],[0,4.6]].forEach(([x,y],i) => i ? ls.lineTo(x,y) : ls.moveTo(x,y)); ls.closePath();
   const lg = new T.ExtrudeGeometry(ls, {depth:1.3, bevelSize:.07, bevelThickness:.07, bevelSegments:5}); lg.translate(-1.7, 0, -.65);
   const big = mesh(lg, white); last.add(at(big, 0, .1, 0)); last.add(at(mesh(new T.CylinderGeometry(3.3,3.4,.4,90), dark), 0, -.4, 0));
@@ -386,7 +575,8 @@ const world = () => {
     return {x: mix(A1.t.x,B1.t.x,u), y: mix(A1.t.y,B1.t.y,u), z: mix(A1.t.z,B1.t.z,u), d: mix(A1.d,B1.d,u)+arc, az: mix(A1.az,B1.az,u), el: mix(A1.el,B1.el,u)+arc*.5,
       side: mix(A1.side,B1.side,u), rise: mix(A1.rise,B1.rise,u), u}; };
   const frame = (ms, snap) => {
-    const t = calm ? 0 : ms/1000, dt = Math.min(.05, live === null ? .016 : (ms-live)/1000); live = ms;
+    const t = calm ? 0 : ms/1000, dt = Math.max(0, Math.min(.05, live === null ? .016 : (ms-live)/1000)); // không âm: đồng hồ có thể lùi khi đổi cỡ cửa sổ
+    live = ms;
     const k = snap || calm ? 1 : 1-Math.exp(-dt*8), g = aim();
     g.az += px*9; g.el += py*5;
     c1.copy(A1.c[0]).lerp(B1.c[0], g.u).convertLinearToSRGB(); c2.copy(A1.c[1]).lerp(B1.c[1], g.u).convertLinearToSRGB();
@@ -407,8 +597,9 @@ const world = () => {
 
     // chuyển động riêng của từng vật
     const near = x => Math.abs(now.x - x) < 26;
-    sys.visible = near(0); root.visible = near(K); stage("hero", near(0), dt, 1.5); stage("twin", near(K), dt, 1.5);
-    if (!calm) step(dt); if (sys.visible) { live3d(dt, t, true); sys.scale.setScalar(enter("hero")); sys.rotation.y = (1-enter("hero"))*-.7; } stage("fox", Math.abs(now.x-F[0]) < 11, dt, 1.7); stage("ai", Math.abs(now.x-A[0]) < 10, dt, 1.5);
+    lab.visible = near(0); root.visible = near(K); stage("hero", near(0), dt, 1.5); stage("twin", near(K), dt, 1.5);
+    if (!calm) step(dt); if (lab.visible) { const ex = scene === "exam"; stage("xs", ex && Object.keys(sets).every(k => !(E["s-"+k] > .02)), dt, .8); if (calm) E.xs = ex ? 1 : 0;
+      script3d(dt, t); sys.visible = E.xs > .02; if (ex) live3d(dt, t, sys.visible); sys.scale.setScalar(enter("xs")); lab.scale.setScalar(enter("hero")); lab.rotation.y = (1-enter("hero"))*-.7; } stage("fox", Math.abs(now.x-F[0]) < 11, dt, 1.7); stage("ai", Math.abs(now.x-A[0]) < 10, dt, 1.5);
     stage("br", Math.abs(now.x-A[0]-22) < 9, dt, 1.5); stage("pl", Math.abs(now.x-A[0]-42) < 9, dt, 1.4); stage("last", Math.abs(now.x-L[0]) < 11, dt, 1.6);
     dust.position.y = Math.sin(t*.25)*.4;
     if (root.visible) {
@@ -428,13 +619,13 @@ const world = () => {
     apps.forEach((s, i) => { const e = enter("fox", Math.abs(i-2)+2, 5), q = (i-2)*.4*e; s.scale.setScalar(e); s.position.set(Math.sin(q)*5.4, .95 + Math.sin(t*.9+i*.9)*.07, Math.cos(q)*5.4-2.9); s.rotation.y = q; });
     tower.children.forEach((o, i) => { const e = enter("fox", [0,1,2,1,0,2][i], 5), m = o.userData; m.y0 ??= o.position.y; m.z0 ??= o.position.z; o.scale.setScalar(e); o.position.z = m.z0*e; o.position.y = m.y0 + (1-e)*2.6; }); tower.rotation.y = Math.sin(t*.3)*.12;
     const el1 = enter("last"); big.scale.setScalar(el1); big.rotation.y = Math.sin(t*.4)*.16 - (1-el1)*2.4; sat.forEach((o, i) => { const q = i/9*Math.PI*2 + t*.2, e = enter("last", i+3, 12); o.scale.setScalar(e); o.position.set(Math.cos(q)*3.9*e, 1.6 + Math.sin(q*2+t*.4)*1.3, Math.sin(q)*3.9*e); o.rotation.set(t*.3+i, q, 0); });
-    gl.render(scene, cam); };
+    gl.render(space, cam); };
 
   const size = () => { const h = sky.clientHeight, w = sky.clientWidth; if (w === W0 && h === H0) { measure(); return; } W0 = w; H0 = h; phone1 = matchMedia("(max-width:860px) and (orientation:portrait),(max-width:560px)").matches; gl.setSize(w, h, false); cam.aspect = w/h; cam.updateProjectionMatrix(); measure(); key = ""; frame(performance.now(), true); };
   if (!calm) addEventListener("pointermove", e => { if (e.pointerType === "mouse") { px = e.clientX/W0-.5; py = e.clientY/H0-.5; } }, {passive: true});
   // Vẽ thử một lần mọi vật thể để GPU nạp sẵn hình, màu và shader; nếu không, trang sẽ khựng mỗi khi tới một chặng mới
-  const cull = []; scene.traverse(o => { cull.push([o, o.frustumCulled, o.visible]); o.frustumCulled = false; o.visible = true; });
-  cam.position.set(0, 5, 30); cam.lookAt(0, 0, 0); gl.setSize(64, 64, false); gl.render(scene, cam); cull.forEach(([o, f, v]) => { o.frustumCulled = f; o.visible = v; });
+  const cull = []; space.traverse(o => { cull.push([o, o.frustumCulled, o.visible]); o.frustumCulled = false; o.visible = true; });
+  cam.position.set(0, 5, 30); cam.lookAt(0, 0, 0); gl.setSize(64, 64, false); gl.render(space, cam); cull.forEach(([o, f, v]) => { o.frustumCulled = f; o.visible = v; });
   sky.append(gl.domElement); size(); document.body.classList.add("live");
   const ro = new ResizeObserver(size); ro.observe(sky); ro.observe(document.body);
   if (calm) { addEventListener("scroll", () => frame(0, true), {passive: true}); tick(() => scrollY < H0*2.5 && frame(0, true)); return; }
