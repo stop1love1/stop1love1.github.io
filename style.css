@@ -27,7 +27,7 @@ p{margin:0}ul,ol,dl,dd{margin:0;padding:0;list-style:none}a{color:inherit}
 .stop.right{justify-content:flex-end}
 .hero{min-height:calc(100svh - 12px);position:relative;flex-direction:column;align-items:flex-start;justify-content:center}
 .hero h1{font-size:clamp(46px,6.9vw,104px);letter-spacing:-.05em;line-height:1.04}
-.role{font:500 clamp(19px,2vw,26px)/1.3 Geologica,sans-serif}
+.role{font:500 clamp(19px,1.8vw,24px)/1.3 Geologica,sans-serif}
 .poster{position:absolute;right:0;top:-12px;width:50vw;height:100svh;object-fit:contain;z-index:-1;transition:opacity .4s}
 .live .poster{opacity:0}
 .huge{font-size:clamp(60px,10vw,150px);letter-spacing:-.06em;line-height:.95}
@@ -64,7 +64,7 @@ header .who{margin-top:8px;color:#ffeef3}
 .mail{justify-self:start;font:700 clamp(23px,3.5vw,46px)/1.2 Geologica,sans-serif;letter-spacing:-.04em;text-decoration-thickness:3px;text-underline-offset:.16em}
 .end small{margin-top:28px;font-size:14px}
 
-@media(max-width:860px){
+@media (max-width:860px) and (orientation:portrait),(max-width:560px){
   .top{min-height:60px}
   .top nav{position:fixed;inset:auto 12px max(12px,env(safe-area-inset-bottom,0px));justify-content:space-between;background:#211c24;border-radius:26px;padding:4px;box-shadow:0 14px 34px -10px #210816cc}
   .top nav a{font-size:14px;padding:12px clamp(6px,2.4vw,18px)}
@@ -78,4 +78,12 @@ header .who{margin-top:8px;color:#ffeef3}
   .pts li{grid-template-columns:minmax(0,1fr)}
   .facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:auto;margin:0;padding:22px;border-radius:28px;background:#211c24f2}.facts span{max-width:none}
   .years{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* chữ nghiêng vào, nghiêng ra theo chiều sâu; trình duyệt tự chạy theo thanh cuộn, không qua JavaScript */
+@supports(animation-timeline:view()){@media(min-width:861px) and (prefers-reduced-motion:no-preference),(min-width:561px) and (orientation:landscape) and (prefers-reduced-motion:no-preference){
+  .stop:not(.hero) article{transform-origin:0 50%;animation:come linear both,leave linear forwards;animation-timeline:view(),view();animation-range:entry 0% entry 75%,exit 30% exit 100%}
+  .stop.right article{transform-origin:100% 50%;--tilt:-1}
+  .end article{animation:come linear both;animation-timeline:view();animation-range:entry 0% entry 60%}
+}}
+@keyframes come{from{opacity:0;transform:perspective(1100px) translate3d(0,50px,-140px) rotateY(calc(var(--tilt,1)*16deg))}}
+@keyframes leave{to{opacity:0;transform:perspective(1100px) translate3d(0,-30px,-140px) rotateX(10deg)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}

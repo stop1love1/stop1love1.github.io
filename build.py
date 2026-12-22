@@ -3,8 +3,7 @@ import html, pathlib, re
 
 SITE = "https://stop1love1.github.io/"
 TITLE = "Do Cao Long – Full-stack developer, AI and EdTech"
-DESC = ("Do Cao Long, full-stack developer in Hanoi: Next.js, NestJS, TypeScript, Go. "
-        "Nearly 5 years of experience with LMS, school ERP, online exams and AI agent tooling.")
+DESC = "Do Cao Long, Full-stack Developer in Hanoi. Nearly 5 years of experience with Next.js, NestJS, TypeScript and Go across LMS, education ERP and online exam systems."
 ALT = "Do Cao Long, full-stack developer, beside a 3D model of the four layers of a web system"
 
 root = pathlib.Path(__file__).parent

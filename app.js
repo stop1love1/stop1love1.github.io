@@ -57,7 +57,7 @@ $$(".stop").forEach(e => e.classList.toggle("right", stops[e.dataset.stop].side 
 const FACE = 'Geologica,"Be Vietnam Pro",sans-serif';
 const world = () => {
   const T = THREE, sky = $("#sky"), gl = new T.WebGLRenderer({antialias: true, alpha: true, powerPreference: "high-performance"});
-  let ratio = Math.min(devicePixelRatio, 2); gl.setPixelRatio(ratio);
+  let ratio = Math.min(devicePixelRatio, 1.75); gl.setPixelRatio(ratio);
   gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap;
   gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = .95;
   const FOV = 26, scene = new T.Scene(), cam = new T.PerspectiveCamera(FOV, 1, .5, 220);
@@ -90,6 +90,21 @@ const world = () => {
   const floor = new T.Mesh(new T.PlaneGeometry(420, 90), new T.ShadowMaterial({color:"#12040c", opacity:.4})); floor.rotation.x = -Math.PI/2; floor.position.set(100, -.8, 0); floor.receiveShadow = true; scene.add(floor);
   const mesh = (g, m) => { const o = new T.Mesh(g, m); o.castShadow = o.receiveShadow = true; return o; };
   const glow = c => new T.MeshBasicMaterial({color: c});
+
+  // Nền chuyển màu vẽ ngay trong WebGL để trình duyệt không phải tô lại cả màn hình ở mỗi khung hình
+  const back = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({depthTest: false, depthWrite: false, toneMapped: false,
+    uniforms: {a: {value: new T.Vector3()}, b: {value: new T.Vector3()}, g: {value: new T.Vector2(.5, .42)}, asp: {value: 1}},
+    vertexShader: "varying vec2 v; void main(){ v = vec2(uv.x, 1.-uv.y); gl_Position = vec4(position.xy, 1., 1.); }",
+    fragmentShader: `varying vec2 v; uniform vec3 a, b; uniform vec2 g; uniform float asp;
+      void main(){ vec2 k = vec2(asp, 1.); float R = length(max(g, 1.-g)*k)*.72, n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)))*43758.5453);
+        gl_FragColor = vec4(mix(a, b, clamp(length((v-g)*k)/R, 0., 1.)) + (n-.5)/160., 1.); }`}));
+  back.frustumCulled = false; back.renderOrder = -10; scene.add(back);
+
+  // Khối nhỏ lơ lửng phía sau suốt hành trình: tạo chiều sâu khi camera bay, chỉ tốn một lệnh vẽ
+  const dust = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({color: "#fff", transparent: true, opacity: .15, depthWrite: false}), 260);
+  { const o = new T.Object3D(); let q = 7; const rnd = () => (q = q*16807 % 2147483647) / 2147483647;
+    for (let i = 0; i < 260; i++) { o.position.set(-22 + rnd()*292, rnd()*15, -8 - rnd()*17); o.rotation.set(rnd()*6, rnd()*6, 0); o.scale.setScalar(.09 + rnd()*rnd()*.42); o.updateMatrix(); dust.setMatrixAt(i, o.matrix); } }
+  dust.frustumCulled = false; scene.add(dust);
 
   /* 1. Bốn tầng của một hệ thống */
   const root = new T.Group(); scene.add(root);
@@ -149,17 +164,18 @@ const world = () => {
     rungs[i].add(at(slab(w-.12, 5, h+.8, .3, m), x, -.8, 0));
     const ink = m === white ? "#d3205a" : "#fff";
     rungs[i].add(at(up(word(y, Math.min(3.4, w*.6), 1, ink)), x - w/2 + Math.min(3.4, w*.6)/2 + .15, h-.6, 2.512)); sx += w; });
+  const props = [[], [], [], []];
   const browser = screen(3, 2, (c, w, h) => { // DCV: website, landing page
     rr(c,0,0,w,h,24,"#fff"); rr(c,0,0,w,54,[24,24,0,0],"#211c24"); ["#ff5d8f","#ffc4d5","#7f94ff"].forEach((f,i)=>rr(c,22+i*28,19,16,16,8,f));
     rr(c,28,84,w*.52,38,14,"#d3205a"); rr(c,28,138,w*.42,18,9,"#cbbfd0"); rr(c,28,168,w*.36,18,9,"#cbbfd0"); rr(c,28,210,140,44,22,"#2743d8"); rr(c,w*.6,84,w*.4-28,170,20,"#fbd3df");
     for (let i=0;i<3;i++) rr(c,28+i*(w-40)/3,290,(w-40)/3-16,h-318,18,"#f1eef3"); });
   browser.rotation.x = -.16; rungs[0].add(at(browser, mid[0][0]-.7, 1.1+1.02, .3));
   const mob = screen(.95, 1.7, (c, w, h) => { rr(c,0,0,w,h,32,"#2743d8"); rr(c,20,50,w-40,150,18,"#fff"); rr(c,20,216,w*.6,18,9,"#fff"); rr(c,20,246,w*.45,18,9,"#aab6ff"); rr(c,20,h-70,w-40,42,21,"#d3205a"); });
-  mob.rotation.set(-.16,-.2,0); rungs[0].add(at(mob, mid[0][0]+1.7, 1.1+.86, 1.1));
+  mob.rotation.set(-.16,-.2,0); rungs[0].add(at(mob, mid[0][0]+1.7, 1.1+.86, 1.1)); props[0].push(browser, mob);
   // LMS: container dịch vụ xếp chồng
   [[-1.5,0,rose],[1.1,0,pen],[-.3,1.02,dark2],[2,1.02,rose],[-.9,2.04,pen]].forEach(([x,y,m], i) => {
-    const o = slab(2.4, 1.5, .98, .06, m); rungs[1].add(at(o, mid[1][0]+x-.2, 2.3+y, -.2));
-    for (let k=0;k<7;k++) rungs[1].add(at(mesh(new T.BoxGeometry(.07,.74,.05), m), mid[1][0]+x-.2-.96+k*.32, 2.3+y+.5, .57)); });
+    const o = slab(2.4, 1.5, .98, .06, m); rungs[1].add(at(o, mid[1][0]+x-.2, 2.3+y, -.2)); props[1].push(o);
+    for (let k=0;k<7;k++) o.add(at(mesh(new T.BoxGeometry(.07,.74,.05), m), -.96+k*.32, .5, .77)); });
   // ERP: trường học
   const sch = new T.Group(); rungs[2].add(at(sch, mid[2][0], 3.5, -.3));
   const win = new T.MeshStandardMaterial({color:"#9fb0ff", roughness:.15, metalness:.3, envMapIntensity:.9});
@@ -170,10 +186,13 @@ const world = () => {
   sch.add(at(mesh(new T.BoxGeometry(.8,1.15,.08), dark), 0, .58, 1.47)); const clock = mesh(new T.CylinderGeometry(.33,.33,.08,36), dark); clock.rotation.x = Math.PI/2; sch.add(at(clock, 0, 2.05, 1.48));
   [[0,.1,.02,.2],[.07,0,.15,.02]].forEach(([x,y,w,h]) => sch.add(at(new T.Mesh(new T.BoxGeometry(w,h,.02), glow("#fff")), x, 2.05+y, 1.53)));
   sch.add(at(mesh(new T.CylinderGeometry(.03,.03,1.5,8), white), 0, 4.3, .1)); const flag = mesh(new T.BoxGeometry(.8,.46,.03), rose); sch.add(at(flag, .42, 4.8, .1));
+  props[2].push(sch);
   // CMC: cụm Kubernetes
   const pods = [], cl = new T.Group(); rungs[3].add(at(cl, mid[3][0], 4.7, 0));
   const hub = mesh(new T.CylinderGeometry(.75,.75,.8,7), pen); cl.add(at(hub, 0, .9, 0)); cl.add(at(mesh(new T.CylinderGeometry(1.9,1.9,.16,7), dark), 0, .1, 0));
   for (let i=0;i<7;i++) { const q = i/7*Math.PI*2, o = slab(.55,.55,.55,.1,i%3?rose:white); pods.push([o,q]); cl.add(o); }
+
+  props[3].push(cl); props.flat().forEach(o => o.userData.y0 = o.position.y);
 
   /* 3. AI: lõi điều phối, công cụ và các module quay quanh */
   const ai = new T.Group(); ai.position.set(...A); scene.add(ai);
@@ -196,7 +215,7 @@ const world = () => {
     const s = new T.Shape(), o = 1.2, p = .85, box4 = (S, q, r) => { S.moveTo(-q+r,-q); S.lineTo(q-r,-q); S.quadraticCurveTo(q,-q,q,-q+r); S.lineTo(q,q-r); S.quadraticCurveTo(q,q,q-r,q); S.lineTo(-q+r,q); S.quadraticCurveTo(-q,q,-q,q-r); S.lineTo(-q,-q+r); S.quadraticCurveTo(-q,-q,-q+r,-q); };
     box4(s, o, .35); const hole = new T.Path(); box4(hole, p, .22); s.holes.push(hole);
     const g = new T.ExtrudeGeometry(s, {depth:.26, bevelSize:.04, bevelThickness:.04, bevelSegments:3, curveSegments:8}); g.rotateY(Math.PI/2);
-    const e = at(mesh(g, m), -5+i*2, .75, 0); br.add(e); return m; });
+    const e = at(mesh(g, m), -5+i*2, .75, 0); br.add(e); m.userData.o = e; return m; });
   const jobsRun = Array.from({length: 3}, (_, i) => { const o = slab(.62,.62,.62,.12, i%2 ? pen : hot); br.add(o); return {o, k: i/3}; });
 
   // Plugo: khung chat trên một website
@@ -243,11 +262,17 @@ const world = () => {
   const view = n => { const s = stops[n], asp = W0/H0, k = 1/Math.tan(FOV/2*rad);
     const vf = phone1 ? (n === 'hero' ? .345 : .5) : .84, hf = phone1 ? .94 : (s.side ? .52 : 1), d = s.r*k*Math.max(1/vf, (s.wide || 1)/(asp*hf));
     return {t: V(...s.t), d, az: s.az, el: s.el, side: phone1 ? 0 : s.side, rise: phone1 ? (n === 'hero' ? -.215 : .2) : 0, c: s.c.map(c => new T.Color(c)), tier: s.tier ?? -1, step: s.step ?? -1}; };
-  const mix = (a, b, k) => a + (b-a)*k, now = {}, c1 = new T.Color(), c2 = new T.Color();
+  const mix = (a, b, k) => a + (b-a)*k, now = {}, vel = {}, c1 = new T.Color(), c2 = new T.Color(), clamp = v => Math.max(0, Math.min(1, v));
+  // Lò xo tắt dần tới hạn: vị trí lẫn vận tốc đều liên tục nên camera không giật khi bắt đầu, dừng hay đổi hướng
+  const spring = (n, to, T0, dt) => { const w = 2/T0, x = w*dt, e = 1/(1 + x + .48*x*x + .235*x*x*x), c = now[n]-to, m = ((vel[n] || 0) + w*c)*dt;
+    vel[n] = ((vel[n] || 0) - w*m)*e; now[n] = to + (c+m)*e; };
+  // Dựng cảnh: mỗi chặng chạy từ 0 tới 1 khi camera tới gần; các phần vào lần lượt, hơi nảy ở cuối
+  const E = {}, stage = (n, on, dt, sec) => E[n] = calm ? 1 : clamp((E[n] || 0) + (on ? dt/sec : -dt*2.2));
+  const enter = (n, i = 0, all = 1) => { const lag = all > 1 ? .55*i/(all-1) : 0, p = clamp((E[n]-lag)/.45) - 1; return Math.max(.001, 1 + 2.2*p*p*p + 1.2*p*p); };
   let A1, B1, key = "", p = V(), live = null, tierNow = -1, stepNow = -1;
   const aim = () => { const y = scrollY + H0/2; let i = 0; while (i < ys.length-2 && y > ys[i+1]) i++;
     let u = Math.max(0, Math.min(1, (y - ys[i]) / (ys[i+1] - ys[i] || 1)));
-    u = calm ? Math.round(u) : Math.max(0, Math.min(1, (u-.24)/.52)); u = u*u*(3-2*u);
+    u = calm ? Math.round(u) : Math.max(0, Math.min(1, (u-.2)/.6)); u = u*u*u*(u*(u*6-15)+10);
     if (key !== names[i] + W0 + H0) { key = names[i] + W0 + H0; A1 = view(names[i]); B1 = view(names[i+1]); }
     const far = A1.t.distanceTo(B1.t), arc = Math.sin(u*Math.PI)*Math.min(14, far*.22); // bay vồng lên khi đi xa
     tierNow = u < .5 ? A1.tier : B1.tier; stepNow = u < .5 ? A1.step : B1.step;
@@ -257,49 +282,60 @@ const world = () => {
     const t = calm ? 0 : ms/1000, dt = Math.min(.05, live === null ? .016 : (ms-live)/1000); live = ms;
     const k = snap || calm ? 1 : 1-Math.exp(-dt*8), g = aim();
     g.az += px*9; g.el += py*5;
-    for (const n of ["x","y","z","d","az","el","side","rise"]) now[n] = snap || now[n] === undefined ? g[n] : mix(now[n], g[n], k);
-    c1.copy(A1.c[0]).lerp(B1.c[0], g.u); c2.copy(A1.c[1]).lerp(B1.c[1], g.u);
-    sky.style.setProperty("--c1", "#"+c1.getHexString()); sky.style.setProperty("--c2", "#"+c2.getHexString());
-    sky.style.setProperty("--gx", 50+now.side*24+"%"); sky.style.setProperty("--gy", (phone1 ? 30 : 42)+"%");
+    c1.copy(A1.c[0]).lerp(B1.c[0], g.u).convertLinearToSRGB(); c2.copy(A1.c[1]).lerp(B1.c[1], g.u).convertLinearToSRGB();
+    Object.assign(g, {r1: c1.r, g1: c1.g, b1: c1.b, r2: c2.r, g2: c2.g, b2: c2.b});
+    for (const n in g) if (n !== "u") { if (snap || calm || now[n] === undefined) { now[n] = g[n]; vel[n] = 0; } else spring(n, g[n], n === "az" || n === "el" ? .42 : .3, dt); }
+    const U = back.material.uniforms; U.a.value.set(now.r1, now.g1, now.b1); U.b.value.set(now.r2, now.g2, now.b2); U.g.value.set(.5+now.side*.24, phone1 ? .3 : .42); U.asp.value = W0/H0;
     p.set(now.x, now.y, now.z); const az = now.az*rad, el = now.el*rad;
     cam.position.set(p.x + Math.sin(az)*Math.cos(el)*now.d, p.y + Math.sin(el)*now.d, p.z + Math.cos(az)*Math.cos(el)*now.d); cam.lookAt(p);
+    cam.rotateZ(Math.max(-.045, Math.min(.045, -(vel.x || 0)*.0011))); // nghiêng nhẹ theo hướng bay
     cam.setViewOffset(W0, H0, -now.side*W0*.245, now.rise*H0, W0, H0);
     sun.target.position.copy(p); sun.position.set(p.x-8, p.y+20, p.z+10);
 
     // vật thể lớn lên khi camera tới gần, thu lại khi rời đi để không đè lên chữ
     halls.forEach(([o, x, reach]) => { const q = Math.max(0, Math.min(1, (reach+7-Math.abs(now.x-x))/7)); o.visible = q > .01; o.scale.setScalar(Math.max(.01, q*q*(3-2*q))); });
-    rungs.forEach((o, i) => { const q = stepNow < 0 || stepNow === i ? 1 : 0, v = mix(o.userData.s ?? 1, q, snap||calm ? 1 : k*.7); o.userData.s = v; o.visible = v > .01;
+    rungs.forEach((o, i) => { const q = stepNow < 0 || stepNow === i ? 1 : 0, v = mix(o.userData.s ?? 1, q, snap||calm ? 1 : k*.7); stage("rung"+i, q && Math.abs(now.x-C[0]-15) < 18, dt, 1.3);
+      props[i].forEach((o, j) => { const e = enter("rung"+i, j, props[i].length); o.scale.setScalar(e); o.position.y = o.userData.y0 + (1-e)*(i === 1 ? 3 : .6); }); o.userData.s = v; o.visible = v > .01;
       o.scale.setScalar(Math.max(.01, v)); o.position.set(mid[i][0]*(1-v), -.8*(1-v), 0); });
 
     // chuyển động riêng của từng vật
     const near = x => Math.abs(now.x - x) < 26;
     root.visible = near(0); twin.visible = near(K);
+    stage("hero", near(0), dt, 1.9); stage("twin", near(K), dt, 1.5); stage("fox", Math.abs(now.x-F[0]) < 11, dt, 1.7); stage("ai", Math.abs(now.x-A[0]) < 10, dt, 1.5);
+    stage("br", Math.abs(now.x-A[0]-22) < 9, dt, 1.5); stage("pl", Math.abs(now.x-A[0]-42) < 9, dt, 1.4); stage("last", Math.abs(now.x-L[0]) < 11, dt, 1.6);
+    dust.position.y = Math.sin(t*.25)*.4;
     if (root.visible || twin.visible) {
-      floors.forEach((list, f) => list.forEach((o, i) => { const pk = f ? tierNow : -1, d = pk < 0 || i === pk ? 0 : i < pk ? 2.4 : -.35, e = snap ? 1 : k*.6;
-        o.position.y = mix(o.position.y, o.userData.y + d + Math.sin(t*.9+i*.8)*.05, e); o.position.z = mix(o.position.z, i === pk ? 1.7 : 0, e); }));
+      floors.forEach((list, f) => list.forEach((o, i) => { const pk = f ? tierNow : -1, d = pk < 0 || i === pk ? 0 : i < pk ? 2.4 : -.35, e = snap ? 1 : k*.6, q = enter(f ? "twin" : "hero", 3-i, 4), m = o.userData;
+        m.c = mix(m.c ?? m.y, m.y + d, e); o.position.y = m.c + Math.sin(t*.9+i*.8)*.05 + (1-q)*4.5; o.scale.setScalar(q); o.rotation.y = (1-q)*.9; o.position.z = mix(o.position.z, i === pk ? 1.7 : 0, e); }));
       dots.forEach(o => { let q = (t*.13 + o.userData.o) % 1; if (o.userData.dir < 0) q = 1-q; o.position.y = .1 + q*gap*3; }); }
-    pods.forEach(([o, q], i) => { const a = q + t*.3; o.position.set(Math.cos(a)*1.5, .75 + Math.sin(t*1.2+i)*.12, Math.sin(a)*1.5); o.rotation.y = -a; }); hub.rotation.y = t*.3; flag.rotation.y = Math.sin(t*2)*.12;
-    core.rotation.set(t*.18, t*.3, 0); cage.rotation.set(-t*.12, -t*.2, 0);
-    cubes.forEach(({o, a, h}, i) => { const q = a - t*.12; o.position.set(Math.cos(q)*4.6, h + Math.sin(t+i)*.1 - .25, Math.sin(q)*4.6); o.rotation.set(t*.2+i, q, 0); });
-    tools.forEach(({g, b, l, a}, i) => { const q = a + t*.16, x = Math.cos(q)*3.1, y = Math.sin(t*.8+i*2)*.12, z = Math.sin(q)*3.1, e = .4+.5*((t*.35+i/3)%1);
-      g.position.set(x,y,z); g.quaternion.copy(cam.quaternion); b.position.set(x*e,y*e,z*e); const L1 = l.geometry.attributes.position; L1.setXYZ(1,x,y,z); L1.needsUpdate = true; });
+    pods.forEach(([o, q], i) => { const a = q + t*.3, R = 1.5*enter("rung3", i, 7); o.position.set(Math.cos(a)*R, .75 + Math.sin(t*1.2+i)*.12, Math.sin(a)*R); o.rotation.y = -a; }); hub.rotation.y = t*.3; flag.rotation.y = Math.sin(t*2)*.12;
+    const ea = enter("ai"); core.scale.setScalar(ea); cage.scale.setScalar(enter("ai", 1, 3)); core.rotation.set(t*.18, t*.3, 0); cage.rotation.set(-t*.12, -t*.2, 0);
+    cubes.forEach(({o, a, h}, i) => { const e = enter("ai", i, 10), q = a - t*.12 - (1-e)*1.6; o.scale.setScalar(e); o.position.set(Math.cos(q)*4.6*e, h + Math.sin(t+i)*.1 - .25, Math.sin(q)*4.6*e); o.rotation.set(t*.2+i, q, 0); });
+    tools.forEach(({g, b, l, a}, i) => { const en = enter("ai", i+1, 5), q = a + t*.16, x = Math.cos(q)*3.1*en, y = Math.sin(t*.8+i*2)*.12, z = Math.sin(q)*3.1*en, e = .4+.5*((t*.35+i/3)%1);
+      g.scale.setScalar(en); g.position.set(x,y,z); g.quaternion.copy(cam.quaternion); b.position.set(x*e,y*e,z*e); const L1 = l.geometry.attributes.position; L1.setXYZ(1,x,y,z); L1.needsUpdate = true; });
     const lit = gates.map(() => 0);
     jobsRun.forEach(({o, k: q}) => { const u = (t*.07 + q + .12) % 1, x = -6.6 + u*13.2; o.position.set(x, .45, 0); o.rotation.y = t*.5+q*6; const s = Math.min(1, u*12, (1-u)*12); o.scale.setScalar(Math.max(.001, s)); gates.forEach((m, i) => { lit[i] = Math.max(lit[i], 1-Math.abs(x+4.87-i*2)); }); });
-    gates.forEach((m, i) => { m.color.set("#ffffff").lerp(c1.set("#ff2f70"), lit[i]*.95); });
-    puck.position.y = .1 + Math.abs(Math.sin(t*1.6))*.22; chat.position.y = 1.3 + Math.sin(t*.9)*.06;
-    apps.forEach((s, i) => s.position.y = .95 + Math.sin(t*.9+i*.9)*.07); tower.rotation.y = Math.sin(t*.3)*.12;
-    big.rotation.y = Math.sin(t*.4)*.16; sat.forEach((o, i) => { const q = i/9*Math.PI*2 + t*.2; o.position.set(Math.cos(q)*3.9, 1.6 + Math.sin(q*2+t*.4)*1.3, Math.sin(q)*3.9); o.rotation.set(t*.3+i, q, 0); });
+    gates.forEach((m, i) => { m.color.set("#ffffff").lerp(c1.set("#ff2f70"), lit[i]*.95); const e = enter("br", i, 6), o = m.userData.o; o.scale.setScalar(e); o.rotation.y = (1-e)*1.5; o.position.y = .75 - (1-e)*1.2; });
+    puck.position.y = .1 + Math.abs(Math.sin(t*1.6))*.22; const e1 = enter("pl"), e2 = enter("pl", 1, 3), e3 = enter("pl", 2, 3);
+    site.scale.setScalar(e1); site.rotation.x = -.1 - (1-e1)*1.2; chat.scale.setScalar(e2); chat.position.set(1.75 + (1-e2)*2.5, 1.3 + Math.sin(t*.9)*.06, 1.1); puck.scale.setScalar(e3);
+    apps.forEach((s, i) => { const e = enter("fox", Math.abs(i-2)+2, 5), q = (i-2)*.4*e; s.scale.setScalar(e); s.position.set(Math.sin(q)*5.4, .95 + Math.sin(t*.9+i*.9)*.07, Math.cos(q)*5.4-2.9); s.rotation.y = q; });
+    tower.children.forEach((o, i) => { const e = enter("fox", [0,1,2,1,0,2][i], 5), m = o.userData; m.y0 ??= o.position.y; m.z0 ??= o.position.z; o.scale.setScalar(e); o.position.z = m.z0*e; o.position.y = m.y0 + (1-e)*2.6; }); tower.rotation.y = Math.sin(t*.3)*.12;
+    const el1 = enter("last"); big.scale.setScalar(el1); big.rotation.y = Math.sin(t*.4)*.16 - (1-el1)*2.4; sat.forEach((o, i) => { const q = i/9*Math.PI*2 + t*.2, e = enter("last", i+3, 12); o.scale.setScalar(e); o.position.set(Math.cos(q)*3.9*e, 1.6 + Math.sin(q*2+t*.4)*1.3, Math.sin(q)*3.9*e); o.rotation.set(t*.3+i, q, 0); });
     gl.render(scene, cam); };
 
-  const size = () => { const h = sky.clientHeight, w = sky.clientWidth; if (w === W0 && h === H0) { measure(); return; } W0 = w; H0 = h; phone1 = w <= 860; gl.setSize(w, h, false); cam.aspect = w/h; cam.updateProjectionMatrix(); measure(); key = ""; frame(performance.now(), true); };
+  const size = () => { const h = sky.clientHeight, w = sky.clientWidth; if (w === W0 && h === H0) { measure(); return; } W0 = w; H0 = h; phone1 = matchMedia("(max-width:860px) and (orientation:portrait),(max-width:560px)").matches; gl.setSize(w, h, false); cam.aspect = w/h; cam.updateProjectionMatrix(); measure(); key = ""; frame(performance.now(), true); };
   if (!calm) addEventListener("pointermove", e => { if (e.pointerType === "mouse") { px = e.clientX/W0-.5; py = e.clientY/H0-.5; } }, {passive: true});
+  // Vẽ thử một lần mọi vật thể để GPU nạp sẵn hình, màu và shader; nếu không, trang sẽ khựng mỗi khi tới một chặng mới
+  const cull = []; scene.traverse(o => { cull.push([o, o.frustumCulled, o.visible]); o.frustumCulled = false; o.visible = true; });
+  cam.position.set(0, 5, 30); cam.lookAt(0, 0, 0); gl.setSize(64, 64, false); gl.render(scene, cam); cull.forEach(([o, f, v]) => { o.frustumCulled = f; o.visible = v; });
   sky.append(gl.domElement); size(); document.body.classList.add("live");
   const ro = new ResizeObserver(size); ro.observe(sky); ro.observe(document.body);
   if (calm) { addEventListener("scroll", () => frame(0, true), {passive: true}); return; }
-  // Máy yếu: tự giảm độ nét rồi tắt bóng đổ
-  let slow = 0, prev = 0;
-  const loop = ms => { const d = ms-prev; prev = ms; slow = d > 30 && d < 400 ? slow+1 : Math.max(0, slow-1);
-    if (slow > 45) { slow = 0; if (ratio > 1) { ratio = 1; gl.setPixelRatio(1); gl.setSize(W0, H0, false); } else if (sun.castShadow) sun.castShadow = false; }
+  // Giữ chuyển động mượt trên mọi máy: đo mỗi 40 khung, dưới khoảng 45 khung/giây thì hạ độ nét từng nấc, cuối cùng mới tắt bóng đổ
+  let sum = 0, cnt = 0, prev = 0;
+  const loop = ms => { const d = ms-prev; prev = ms;
+    if (d > 0 && d < 200) { sum += d; if (++cnt === 40) { const slow = sum/cnt > 22; sum = cnt = 0;
+      if (slow) { if (ratio > 1) { ratio = Math.max(1, ratio-.35); gl.setPixelRatio(ratio); gl.setSize(W0, H0, false); } else if (sun.castShadow) sun.castShadow = false; } } }
     frame(ms); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 };
