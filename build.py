@@ -2,9 +2,9 @@
 import html, pathlib, re
 
 SITE = "https://stop1love1.github.io/"
-TITLE = "Do Cao Long – Full-stack developer, AI and EdTech"
+TITLE = "Do Cao Long – Full-stack Developer"
 DESC = "Do Cao Long, Full-stack Developer in Hanoi. Nearly 5 years of experience with Next.js, NestJS, TypeScript and Go across LMS, education ERP and online exam systems."
-ALT = "Do Cao Long, full-stack developer, beside a 3D model of an online exam system"
+ALT = "Do Cao Long, full-stack developer in Hanoi"
 
 root = pathlib.Path(__file__).parent
 s = (root / "index.html").read_text(encoding="utf-8")
@@ -20,7 +20,6 @@ def meta(key, value):
     assert k == 1, key
 
 s = s.replace('<html lang="vi">', '<html lang="en">')
-s = s.replace('href="three.min.js"', 'href="../three.min.js"')
 s = s.replace('aria-label="EN: Switch to English">EN<', 'aria-label="VI: Chuyển sang tiếng Việt">VI<')
 s = re.sub(r"<title>.*?</title>", f"<title>{TITLE}</title>", s)
 s = s.replace(f'rel="canonical" href="{SITE}"', f'rel="canonical" href="{SITE}en/"')
