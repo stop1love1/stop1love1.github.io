@@ -2,8 +2,8 @@
 import html, pathlib, re
 
 SITE = "https://stop1love1.github.io/"
-TITLE = "Do Cao Long – Full-stack Developer"
-DESC = "Do Cao Long, Full-stack Developer in Hanoi. Nearly 5 years of experience with Next.js, NestJS, TypeScript and Go across LMS, education ERP and online exam systems."
+TITLE = "Do Cao Long – Full-stack Developer | Forward Deployed Engineer"
+DESC = "Do Cao Long, Full-stack Developer | Forward Deployed Engineer in Hanoi. Nearly 5 years building web applications with Node.js, NestJS, React and Next.js, from requirements analysis to production operations."
 ALT = "Do Cao Long, full-stack developer in Hanoi"
 
 root = pathlib.Path(__file__).parent

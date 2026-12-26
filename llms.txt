@@ -1,6 +1,6 @@
 # Do Cao Long (Đỗ Cao Long)
 
-> Full-stack developer in Hanoi, Vietnam. Nearly 5 years of experience, over 3 of them in education software: LMS, school ERP, real-time online exams, online code judging. Main stack: Next.js, NestJS, TypeScript, Go, MongoDB.
+> Full-stack Developer | Forward Deployed Engineer in Hanoi, Vietnam. Nearly 5 years building web applications from requirements analysis to production operations. Main stack: Node.js, NestJS, React, Next.js, PostgreSQL, MongoDB, Redis, Kafka, Docker, AWS.
 
 ## Pages
 - [Portfolio (Vietnamese)](https://stop1love1.github.io/)
